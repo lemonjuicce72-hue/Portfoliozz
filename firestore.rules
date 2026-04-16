@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Portfolios: lectura pública, escritura para cualquier usuario autenticado
+    match /portfolios/{portfolioId} {
+      allow read: if true; // Cualquiera puede leer portfolios
+      allow create: if request.auth != null; // Cualquier usuario autenticado puede crear
+      allow update, delete: if request.auth != null &&
+        request.auth.uid == resource.data.ownerUid;
+    }
+
+    // Reports: solo usuarios autenticados pueden crear
+    match /reports/{reportId} {
+      allow create: if request.auth != null;
+      allow read: if false; // Solo admin puede leer reports
+    }
+
+    // Active users: solo escritura para usuarios autenticados
+    match /activeUsers/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /portfolios/{portfolioId} {
+      allow read: if true;
+
+      allow create: if request.auth != null
+        && request.auth.uid == request.resource.data.ownerUid
+        && request.resource.data.title is string
+        && request.resource.data.pages is list
+        && request.resource.data.pages.size() > 0
+        && request.resource.data.pages.all(page =>
+          page is map
+          && page.title is string
+          && page.elements is list
+        );
+
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.pages is list
+        && request.resource.data.pages.size() > 0
+        && request.resource.data.pages.all(page =>
+          page is map
+          && page.title is string
+          && page.elements is list
+        );
+
+      allow delete: if false;
+    }
+  }
+}

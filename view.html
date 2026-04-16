@@ -1,0 +1,4082 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio | Ver</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f7f9fc;
+      font-family: 'Segoe UI', sans-serif;
+      position: relative;
+    }
+
+    #portfolioContainer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: #ffffff;
+      overflow: hidden;
+      transform-origin: top left;
+    }
+
+    .portfolio-element {
+      position: absolute;
+      display: inline-block;
+      background: transparent;
+      border: none;
+      border-radius: 4px;
+      padding: 8px;
+      min-width: 50px;
+      user-select: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s;
+      z-index: 1;
+    }
+
+    .portfolio-element:hover {
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .portfolio-element.text,
+    .portfolio-element.link,
+    .portfolio-element.navbar {
+      z-index: 9999 !important;
+    }
+
+    .portfolio-element.text {
+      white-space: normal;
+      word-wrap: break-word;
+      max-width: 400px;
+      background: rgba(255,255,255,0.85);
+      padding: 12px;
+      border-radius: 8px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+
+    .portfolio-element.image {
+      background: transparent;
+      border: none;
+      padding: 0;
+      box-shadow: none;
+      z-index: 1 !important;
+    }
+
+    .portfolio-element.image img {
+      max-width: 300px;
+      max-height: 300px;
+      object-fit: cover;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .portfolio-element.link {
+      background: transparent;
+      border: none;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .portfolio-element.link a {
+      display: inline-block;
+      padding: 10px 16px;
+      background: #667eea;
+      color: white;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .portfolio-element.link a:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .portfolio-element.button {
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .portfolio-element.button:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .portfolio-element.shape {
+      background: #667eea;
+      border-radius: 0;
+      transition: all 0.3s;
+    }
+
+    .portfolio-element.shape:hover {
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .portfolio-element.divider {
+      background: #333;
+      height: 2px;
+      border-radius: 1px;
+      transition: all 0.3s;
+    }
+
+    .portfolio-element.divider:hover {
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .portfolio-element.navbar {
+      width: 100%;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      box-sizing: border-box;
+      background: rgba(102, 126, 234, 0.18);
+    }
+
+    body.edit-mode .portfolio-element {
+      cursor: move;
+      border-color: #667eea;
+    }
+
+    .portfolio-element.selected {
+      outline: 3px solid #667eea;
+      box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
+      background: rgba(102, 126, 234, 0.08);
+    }
+
+    .portfolio-element.text[contenteditable=true] {
+      outline: 3px dashed #00c3ff !important;
+      outline-offset: 2px;
+      background: rgba(0, 195, 255, 0.12) !important;
+      box-shadow: 0 0 20px rgba(0, 195, 255, 0.5), inset 0 0 8px rgba(0, 195, 255, 0.15) !important;
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .portfolio-element.text[contenteditable=true]::before {
+      content: '✏️ Editando';
+      position: absolute;
+      top: -24px;
+      left: 0;
+      background: #00c3ff;
+      color: white;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 3px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .portfolio-element.navbar[contenteditable=true] {
+      outline: 3px dashed #00c3ff !important;
+      outline-offset: 2px;
+      background: rgba(0, 195, 255, 0.12) !important;
+      box-shadow: 0 0 20px rgba(0, 195, 255, 0.5) !important;
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .portfolio-element.navbar[contenteditable=true]::before {
+      content: '✏️ Editando navbar';
+      position: absolute;
+      top: -24px;
+      left: 0;
+      background: #00c3ff;
+      color: white;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 3px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .resize-handle {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, transparent 50%, #667eea 50%);
+      cursor: nwse-resize;
+      border-radius: 0 0 4px 0;
+      opacity: 0.7;
+      transition: opacity 0.3s;
+    }
+
+    .resize-handle:hover {
+      opacity: 1;
+    }
+
+    .resize-handle.hidden {
+      display: none;
+    }
+
+    
+    #editorUI {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 340px;
+      max-width: calc(100vw - 30px);
+      min-width: 280px;
+      max-height: 88vh;
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      z-index: 999;
+      overflow: hidden;
+      border: 2px solid #667eea;
+      resize: both;
+    }
+
+    #editorUIContent {
+      max-height: calc(88vh - 170px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    #editorUIHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #667eea;
+      cursor: move;
+    }
+
+    #editorUIHeader h3 {
+      margin: 0;
+      color: #667eea;
+      font-size: 1rem;
+      flex: 1;
+    }
+
+    .editorUI-controls {
+      display: flex;
+      gap: 5px;
+    }
+
+    .editorUI-btn {
+      background: none;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #667eea;
+      min-width: 28px;
+      min-height: 28px;
+    }
+
+    .editorUI-btn.help {
+      border-color: #2f80ed;
+      color: #2f80ed;
+      font-weight: 700;
+    }
+
+    #editorHelpBox {
+      display: none;
+      margin-bottom: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #cfe3ff;
+      font-size: 13px;
+      color: #1d3557;
+      line-height: 1.5;
+    }
+
+    #editorHelpBox ul {
+      margin: 8px 0 0 16px;
+      padding: 0;
+      list-style: disc;
+    }
+
+    .editorUI-btn:hover {
+      background: #f0f0f0;
+    }
+
+    #editorUI h3 {
+      color: #667eea;
+      margin-top: 0;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+    }
+
+    #editorUI input,
+    #editorUI select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    #editorUI button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    #editorUI button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-success {
+      background: #28a745;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #218838;
+    }
+
+    .editor-section {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      background: #fafafa;
+    }
+
+    .editor-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .editor-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px;
+      background: linear-gradient(135deg, #667eea 0%, #5a67d8 100%);
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+      transition: all 0.3s ease;
+    }
+
+    .editor-section-header:hover {
+      background: linear-gradient(135deg, #5568d3 0%, #4c5ab8 100%);
+    }
+
+    .editor-section-toggle {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      text-align: center;
+      line-height: 20px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 3px;
+      transition: transform 0.3s ease;
+      font-size: 12px;
+    }
+
+    .editor-section.collapsed .editor-section-content {
+      display: none;
+    }
+
+    .editor-section.collapsed .editor-section-toggle {
+      transform: rotate(-90deg);
+    }
+
+    .editor-section-content {
+      padding: 15px;
+      display: block;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        max-height: 0;
+      }
+      to {
+        opacity: 1;
+        max-height: 1000px;
+      }
+    }
+
+    .editor-section label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .editor-group {border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px; background: #fafafa;}
+    .editor-group-header {display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: linear-gradient(135deg, #667eea, #5a67d8); color: white; cursor: pointer; font-weight: 600;}
+    .editor-group-header:hover {background: linear-gradient(135deg, #5568d3, #4c5ab8);}
+    .editor-group.collapsed .editor-group-content {display: none;}
+    .editor-group.collapsed .editor-group-toggle {transform: rotate(-90deg);}
+    .editor-group-toggle {transition: transform 0.3s;}
+    .editor-group-content {padding: 12px;}
+
+    .report-panel {
+      max-width: 920px;
+      margin: 0 auto 24px;
+      padding: 18px 24px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(102, 126, 234, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      display: none;
+    }
+
+    .report-panel.active {
+      display: block;
+    }
+
+    .report-panel h3 {
+      margin-top: 0;
+      color: #2d3a84;
+    }
+
+    .report-panel input,
+    .report-panel textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: 1px solid #d8dde8;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .report-panel button {
+      margin-top: 14px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: none;
+      background: #667eea;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .report-panel button:hover {
+      background: #5568d3;
+    }
+
+    .report-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid #667eea;
+      background: #ffffff;
+      color: #2d3a84;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .report-toggle:hover {
+      background: #eff3ff;
+    }
+
+    .floating-widget {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(102, 126, 234, 0.2);
+    }
+
+    .floating-widget button {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .floating-widget #forceReloadBtn {
+      background: #ff7f50;
+      color: white;
+    }
+
+    .floating-widget #forceReloadBtn:hover {
+      background: #ff6e35;
+      box-shadow: 0 4px 12px rgba(255, 127, 80, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .floating-widget #reportToggle {
+      background: #667eea;
+      color: white;
+    }
+
+    .floating-widget #reportToggle:hover {
+      background: #5568d3;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+<div class="floating-widget" id="floatingWidget">
+  <button type="button" id="forceReloadBtn">🔁 Recarga</button>
+  <button type="button" id="reportToggle">📋 Reportar</button>
+</div>
+
+<div style="position: fixed; top: 20px; left: 20px; z-index: 990;">
+  <a href="/" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; background: #667eea; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3); transition: all 0.3s;" onmouseover="this.style.background='#5568d3'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(102, 126, 234, 0.4)';" onmouseout="this.style.background='#667eea'; this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(102, 126, 234, 0.3)';">← Inicio</a>
+</div>
+
+<div class="container">
+  <div style="text-align:center; margin-bottom: 18px;">
+    <h1 id="portfolioTitle" style="margin:0;">Portfolio</h1>
+  </div>
+
+  <div id="reportPanel" class="report-panel">
+    <h3>Reportar Portfolio</h3>
+    <p>Si este portfolio contiene contenido ilegal, nocivo o sospechoso, envíanos un reporte y lo revisaremos.</p>
+    <input type="text" id="viewReportUrl" readonly>
+    <input type="text" id="viewReportReason" placeholder="Motivo del reporte">
+    <textarea id="viewReportDetails" rows="4" placeholder="Detalles adicionales (opcional)"></textarea>
+    <button type="button" id="submitViewReportBtn">Enviar reporte</button>
+    <p id="viewReportMessage" style="margin-top:12px; font-size:0.95rem;"></p>
+  </div>
+
+  <div id="portfolioContainer"></div>
+</div>
+
+<div id="editorUI" style="display:none;">
+  <div id="editorUIHeader">
+    <h3>✏️ Herramientas</h3>
+    <div class="editorUI-controls">
+      <button type="button" class="editorUI-btn help" id="showEditorHelpBtn" title="Ver ayuda">?</button>
+      <button type="button" class="editorUI-btn" id="minimizeEditor" title="Minimizar">−</button>
+    </div>
+  </div>
+
+  <div id="editorHelpBox">
+    <strong>Ayuda rápida:</strong>
+    <ul>
+      <li>Selecciona un elemento y arrastra la esquina para cambiar tamaño.</li>
+      <li>Haz clic en un elemento para editar texto o links.</li>
+      <li>Usa el botón de fondo para subir imágenes o usar una URL.</li>
+      <li>Minimiza este panel si necesitas más espacio.</li>
+    </ul>
+  </div>
+
+  <div style="background: #fffbea; border: 1px solid #ffd666; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin: 10px 0; color: #b84600;">
+    💡 Tip: Selecciona un elemento y arrastra el cuadrado azul de la esquina para redimensionar.
+  </div>
+
+  <div id="editorUIContent" style="display: block;">
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>⚙️ Configuración</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+      <label>Título del Portfolio:</label>
+      <input type="text" id="title" placeholder="Ej: Mi Portfolio">
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>🎨 Template de Estilo</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <label style="margin-bottom: 10px;">Selecciona un template:</label>
+    <div id="templateSelectorEdit" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;"></div>
+  </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>📝 Textos</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <h4 style="margin-bottom: 10px;">Textos predefinidos</h4>
+    <div id="presetSelectorEdit" style="display: grid; grid-template-columns: repeat(1, 1fr); gap: 8px;"></div>
+  </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>✨ Bordes</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <label>Mostrar Bordes:</label>
+    <button type="button" id="borderToggleEdit" class="btn-secondary" style="margin-top: 8px;">Desactivado</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>🎨 Elementos</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <button type="button" id="addTextButton" class="btn-secondary">+ Texto</button>
+    <button type="button" id="addImageButton" class="btn-secondary">+ Imagen</button>
+    <button type="button" id="addButtonElement" class="btn-secondary">+ Botón</button>
+    <button type="button" id="addShapeElement" class="btn-secondary">+ Forma</button>
+    <button type="button" id="addDividerElement" class="btn-secondary">+ Divisor</button>
+    <button type="button" id="addNavbarButton" class="btn-secondary">+ Barra / Navbar</button>
+    <button type="button" id="addBackgroundButton" class="btn-secondary">+ Imagen de fondo</button>
+    <button type="button" id="addLinkButton" class="btn-secondary">+ Link</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>✍️ Texto Rápido</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <button type="button" id="titleVariantButton" class="btn-secondary">+ Título</button>
+    <button type="button" id="subtitleVariantButton" class="btn-secondary">+ Subtítulo</button>
+    <button type="button" id="descriptionVariantButton" class="btn-secondary">+ Descripción</button>
+    <button type="button" id="listVariantButton" class="btn-secondary">+ Lista</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>🛠️ Formato de Texto</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <button type="button" id="boldText" class="btn-secondary"><b>B</b></button>
+    <button type="button" id="italicText" class="btn-secondary"><i>I</i></button>
+    <button type="button" id="underlineText" class="btn-secondary"><u>U</u></button>
+    <button type="button" id="alignLeft" class="btn-secondary">⬅️</button>
+    <button type="button" id="alignCenter" class="btn-secondary">⬌</button>
+    <button type="button" id="alignRight" class="btn-secondary">➡️</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>📚 Capas</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <button type="button" id="bringToFront" class="btn-secondary">Al frente</button>
+    <button type="button" id="sendToBack" class="btn-secondary">Al fondo</button>
+    <button type="button" id="moveUp" class="btn-secondary">Subir capa</button>
+    <button type="button" id="moveDown" class="btn-secondary">Bajar capa</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>🔍 Zoom</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <input type="range" id="zoomSlider" min="50" max="200" value="100" step="10">
+    <span id="zoomValue">100%</span>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>🧭 Navbar</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <button type="button" id="insertImageNavbar" class="btn-secondary">Insertar Imagen/GIF</button>
+    <button type="button" id="changeNavbarBg" class="btn-secondary">Cambiar Fondo</button>
+    <button type="button" id="addNavbarLink" class="btn-secondary">Añadir Link</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>📦 Marco y Fondo</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <label>Configurar Marco</label>
+    <input type="color" id="frameColorPicker" value="#3d6efb">
+    <select id="frameShapePicker">
+      <option value="square">Cuadrado</option>
+      <option value="rounded">Redondeado</option>
+      <option value="oval">Ovalado</option>
+      <option value="none">Sin marco</option>
+    </select>
+    <input type="file" id="frameUpload" accept="image/*" style="display:none;">
+    <button type="button" id="uploadFrameButton" class="btn-secondary">Subir marco</button>
+    <button type="button" id="applyFrameButton" class="btn-secondary">Aplicar marco</button>
+    <button type="button" id="clearFrameButton" class="btn-secondary">Quitar marco</button>
+    <label>Color de fondo de página:</label>
+    <input type="color" id="pageBackgroundColorPicker" value="#ffffff">
+    <button type="button" id="applyPageBackgroundColorButton" class="btn-secondary">Aplicar color de fondo</button>
+    <label>Altura de la página (px, ej: 2000 para scroll):</label>
+    <input type="number" id="pageHeightInput" value="100" min="100" max="10000" step="100">
+    <button type="button" id="applyPageHeightButton" class="btn-secondary">Aplicar altura</button>
+    <input type="text" id="backgroundImageUrl" placeholder="URL imagen de fondo">
+    <button type="button" id="applyBackgroundUrlButton" class="btn-secondary">Fijar fondo</button>
+    <input type="file" id="backgroundUpload" accept="image/*" style="display:none;">
+    <button type="button" id="uploadBackgroundButton" class="btn-secondary">Subir fondo (max 500MB)</button>
+    <button type="button" id="deleteElementButton" class="btn-secondary">Eliminar elemento</button>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>🎨 Estilos de Texto</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <label>Color del Texto:</label>
+    <input type="color" id="textColorPicker" value="#333333">
+    
+    <label style="margin-top: 10px;">Tamaño de Fuente:</label>
+    <input type="number" id="fontSizePicker" value="16" min="8" max="72">
+    
+    <label style="margin-top: 10px;">Fuente:</label>
+    <select id="fontFamilyPicker">
+      <option value="Arial">Arial</option>
+      <option value="Verdana">Verdana</option>
+      <option value="Georgia">Georgia</option>
+      <option value="Courier New">Courier New</option>
+      <option value="Tahoma">Tahoma</option>
+    </select>
+    
+    <button type="button" id="applyTextStylesButton" class="btn-primary" style="margin-top: 10px;">Aplicar Estilos</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>✨ Sombra y Efectos</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <label>Opacidad (0-1):</label>
+    <input type="range" id="opacitySlider" min="0" max="1" step="0.1" value="1">
+    <span id="opacityValue">100%</span>
+    
+    <label style="margin-top: 10px;">Sombra (blur radio espacio):</label>
+    <input type="text" id="shadowInput" placeholder="0 4px 8px rgba(0,0,0,0.15)" style="width: 100%; padding: 6px; margin-top: 5px;">
+    
+    <label style="margin-top: 10px;">Filtro (blur, brightness, etc):</label>
+    <input type="text" id="filterInput" placeholder="blur(0px) brightness(1)" style="width: 100%; padding: 6px; margin-top: 5px;">
+    
+    <button type="button" id="applyShadowEffectsButton" class="btn-secondary" style="margin-top: 10px;">Aplicar Efectos</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>📏 Espaciado</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <label>Padding (px):</label>
+    <input type="number" id="paddingInput" value="8" min="0" max="100">
+    
+    <label style="margin-top: 10px;">Margin superior (px):</label>
+    <input type="number" id="marginTopInput" value="0" min="0" max="200">
+    
+    <label style="margin-top: 10px;">Margin inferior (px):</label>
+    <input type="number" id="marginBottomInput" value="0" min="0" max="200">
+    
+    <label style="margin-top: 10px;">Line-height (para textos):</label>
+    <input type="number" id="lineHeightInput" value="1.5" min="0.8" max="3" step="0.1">
+    
+    <label style="margin-top: 10px;">Letter-spacing (px):</label>
+    <input type="number" id="letterSpacingInput" value="0" min="-2" max="10" step="0.5">
+    
+    <button type="button" id="applySpacingButton" class="btn-secondary" style="margin-top: 10px;">Aplicar Espaciado</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>🎨 Bordes Personalizados</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <label>Ancho del borde (px):</label>
+    <input type="number" id="borderWidthInput" value="0" min="0" max="10">
+    
+    <label style="margin-top: 10px;">Estilo del borde:</label>
+    <select id="borderStyleInput">
+      <option value="solid">Sólido</option>
+      <option value="dashed">Punteado</option>
+      <option value="dotted">Puntos</option>
+      <option value="double">Doble</option>
+      <option value="groove">Ranura</option>
+    </select>
+    
+    <label style="margin-top: 10px;">Color del borde:</label>
+    <input type="color" id="borderColorInput" value="#667eea">
+    
+    <label style="margin-top: 10px;">Radio de esquinas (px):</label>
+    <input type="number" id="borderRadiusInput" value="4" min="0" max="100">
+    
+    <button type="button" id="applyBorderButton" class="btn-secondary" style="margin-top: 10px;">Aplicar Borde</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>🔄 Transformaciones</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <label>Rotación (grados):</label>
+    <input type="number" id="rotationInput" value="0" min="-360" max="360" step="5">
+    <span id="rotationValue">0°</span>
+    
+    <label style="margin-top: 10px;">Escala (0.5 a 2):</label>
+    <input type="range" id="scaleSlider" min="0.5" max="2" step="0.1" value="1">
+    <span id="scaleValue">1x</span>
+    
+    <label style="margin-top: 10px;">Rotación en perspectiva 3D X:</label>
+    <input type="number" id="rotateXInput" value="0" min="-90" max="90" step="5">
+    
+    <label style="margin-top: 10px;">Rotación en perspectiva 3D Y:</label>
+    <input type="number" id="rotateYInput" value="0" min="-90" max="90" step="5">
+    
+    <button type="button" id="applyTransformButton" class="btn-secondary" style="margin-top: 10px;">Aplicar Transformación</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>📐 Tamaño Exacto</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <label>Ancho (px, vacío = automático):</label>
+    <input type="number" id="widthInput" placeholder="auto" min="10" max="2000">
+    
+    <label style="margin-top: 10px;">Altura (px, vacío = automático):</label>
+    <input type="number" id="heightInput" placeholder="auto" min="10" max="2000">
+    
+    <label style="margin-top: 10px;">Alineación horizontal:</label>
+    <select id="elementAlignXInput">
+      <option value="">Normal</option>
+      <option value="left">Izquierda</option>
+      <option value="center">Centro</option>
+      <option value="right">Derecha</option>
+    </select>
+    
+    <button type="button" id="applySizeButton" class="btn-secondary" style="margin-top: 10px;">Aplicar Tamaño</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>📍 Posición Exacta</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <label>Posición X (px):</label>
+    <input type="number" id="posXInput" value="0" min="0" max="2000">
+    
+    <label style="margin-top: 10px;">Posición Y (px):</label>
+    <input type="number" id="posYInput" value="0" min="0" max="4000">
+    
+    <button type="button" id="applyPositionButton" class="btn-secondary" style="margin-top: 10px;">Aplicar Posición</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>👁️ Visibilidad</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <label>Mostrar elemento:</label>
+    <input type="checkbox" id="visibilityToggle" checked style="width: 20px; height: 20px;">
+    
+    <label style="margin-top: 10px; display: block;">Orden de capas (Z-index):</label>
+    <input type="number" id="zIndexInput" value="1" min="1" max="10000">
+    
+    <button type="button" id="applyVisibilityButton" class="btn-secondary" style="margin-top: 10px;">Aplicar Visibilidad</button>
+    </div>
+  </div>
+
+  <div class="editor-group">
+    <div class="editor-group-header">
+      <span>💾 Guardar</span>
+      <span class="editor-group-toggle">▼</span>
+    </div>
+    <div class="editor-group-content">
+    <button type="button" id="saveChangesButton" class="btn-success">💾 Guardar Cambios</button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<script type="module">
+if (!window.location.search.includes("v=")) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("v", Date.now());
+  window.location.replace(url.toString());
+}
+
+import { getPortfolio, updatePortfolio, saveReport, authStateObserver, uploadImageToStorage, uploadBase64ImageToStorage } from './firebase-config.js';
+import { TEMPLATES, listTemplates, getTemplate, getTemplatePresets, applyTemplateCSS } from './templates.js';
+
+window.getPortfolio = getPortfolio;
+window.updatePortfolio = updatePortfolio;
+window.TEMPLATES = TEMPLATES;
+window.getTemplate = getTemplate;
+window.applyTemplateCSS = applyTemplateCSS;
+window.authStateObserver = authStateObserver;
+
+window.container = document.getElementById('portfolioContainer');
+window.titleInput = document.getElementById('title');
+
+window.portfolioId = null;
+window.elements = [];
+window.idCounter = 0;
+window.selectedElement = null;
+window.currentTemplate = 'default';
+window.showBorders = false;
+window.isResizing = false;
+window.resizeStartX = 0;
+window.resizeStartY = 0;
+window.resizeElement = null;
+window.resizeStartWidth = 0;
+window.resizeStartHeight = 0;
+let isDragging = false;
+let currentElement = null;
+let offsetX = 0;
+let offsetY = 0;
+
+const ALLOWED_TAGS = new Set(['DIV','P','IMG','H1','H2','H3','H4','H5','H6','SECTION','SPAN','A','UL','OL','LI','B','STRONG','I','EM','BR']);
+const ALLOWED_STYLES = new Set([
+  'color','background','background-color','font-size','font-family','font-weight','font-style',
+  'text-align','margin','margin-top','margin-bottom','margin-left','margin-right',
+  'padding','padding-top','padding-bottom','padding-left','padding-right','width','height',
+  'border','border-radius','line-height','display','max-width','max-height','text-decoration'
+]);
+
+window.portfolioId = null;
+window.editKey = null;
+window.isEditMode = false;
+window.portfolioData = null;
+window.currentUser = null;
+window.selectedElement = null;
+window.isDragging = false;
+window.dragStartX = 0;
+window.dragStartY = 0;
+window.elementStartX = 0;
+window.elementStartY = 0;
+
+window.debugImages = function() {
+  console.group('🔍 DEBUG: DIAGNÓSTICO DE IMÁGENES DEL PORTFOLIO');
+
+  if (!window.portfolioData || !window.portfolioData.elements) {
+    console.error('❌ No hay datos de portfolio cargados');
+    console.groupEnd();
+    return;
+  }
+
+  const images = window.portfolioData.elements.filter(el => el?.type === 'image');
+  console.log(`\n📸 IMÁGENES ENCONTRADAS: ${images.length}`);
+  
+  if (images.length === 0) {
+    console.warn('⚠️ No hay imágenes en este portfolio');
+    console.groupEnd();
+    return;
+  }
+
+  let validCount = 0;
+  let invalidCount = 0;
+  let firebaseCount = 0;
+
+  images.forEach((img, i) => {
+    const url = img.content;
+    console.group(`[IMG-${i}]`);
+    
+    if (typeof url !== 'string') {
+      console.error(`❌ TIPO INVÁLIDO:`, typeof url);
+      invalidCount++;
+    } else if (url.startsWith('blob:')) {
+      console.error(`❌ BLOB URL (no persistente):`, url.substring(0, 60));
+      invalidCount++;
+    } else if (url.startsWith('file://')) {
+      console.error(`❌ FILE:// URL (no funciona para otros):`, url);
+      invalidCount++;
+    } else if (url.startsWith('data:')) {
+      console.warn(`⚠️ DATA: URL (base64 - no recomendado):`, url.substring(0, 60) + '...');
+      validCount++;
+    } else if (url.startsWith('https://firebasestorage.googleapis.com')) {
+      console.log(`✅ FIREBASE STORAGE (correcto):`, url);
+      validCount++;
+      firebaseCount++;
+    } else if (url.startsWith('http://') || url.startsWith('https://')) {
+      console.log(`✅ URL EXTERNA (válida):`, url);
+      validCount++;
+    } else {
+      console.error(`❌ URL SIN PROTOCOLO:`, url);
+      invalidCount++;
+    }
+    
+    console.groupEnd();
+  });
+
+  console.group('📊 RESUMEN');
+  console.log(`✅ Válidas: ${validCount}/${images.length}`);
+  console.log(`❌ Inválidas: ${invalidCount}/${images.length}`);
+  console.log(`🔥 Firebase Storage: ${firebaseCount}/${images.length}`);
+  
+  if (invalidCount > 0) {
+    console.error(`\n⚠️ ADVERTENCIA: Hay ${invalidCount} imagen(s) con URLs problemáticas`);
+    console.warn('💡 SOLUCIÓN: Sube estas imágenes a Firebase Storage usando uploadImageToStorage()');
+  } else {
+    console.log('\n✅ ¡Todas las imágenes tienen URLs válidas!');
+  }
+  
+  console.groupEnd();
+  console.groupEnd();
+};
+
+window.debugImagesInDOM = function() {
+  console.group('🔍 DEBUG: IMÁGENES EN EL DOM');
+  
+  const imgElements = document.querySelectorAll('img');
+  console.log(`\n📸 IMÁGENES EN EL DOM: ${imgElements.length}`);
+  
+  let loadedCount = 0;
+  let failedCount = 0;
+  let pendingCount = 0;
+
+  imgElements.forEach((img, i) => {
+    console.group(`[DOM-IMG-${i}]`);
+    console.log(`URL: ${img.src}`);
+    console.log(`Alt: ${img.alt || '(sin alt)'}`);
+    
+    if (img.complete) {
+      if (img.naturalHeight > 0) {
+        console.log(`✅ CARGADA exitosamente (${img.naturalWidth}x${img.naturalHeight})`);
+        loadedCount++;
+      } else {
+        console.error(`❌ FALLÓ al cargar`);
+        failedCount++;
+      }
+    } else {
+      console.warn(`⏳ PENDIENTE de cargar`);
+      pendingCount++;
+    }
+    
+    console.groupEnd();
+  });
+
+  console.group('📊 RESUMEN DOM');
+  console.log(`✅ Cargadas: ${loadedCount}/${imgElements.length}`);
+  console.log(`❌ Fallidas: ${failedCount}/${imgElements.length}`);
+  console.log(`⏳ Pendientes: ${pendingCount}/${imgElements.length}`);
+  console.groupEnd();
+  console.groupEnd();
+};
+
+window.debugImg = window.debugImages;
+window.debugImgDOM = window.debugImagesInDOM;
+
+window.debugPortfolioImages = function() {
+  console.group('🔍 DEBUG: IMÁGENES DEL PORTFOLIO COMPLETO');
+
+  if (!window.portfolioData || !window.portfolioData.elements) {
+    console.error('❌ No hay datos de portfolio cargados');
+    console.groupEnd();
+    return;
+  }
+
+  const images = window.portfolioData.elements.filter(el => el?.type === 'image');
+  console.log(`📸 Total de imágenes en portfolio: ${images.length}`);
+
+  images.forEach((img, index) => {
+    console.log(`  [${index}] Imagen:`, {
+      content: img.content,
+      x: img.x,
+      y: img.y,
+      style: img.style
+    });
+  });
+
+  // También verificar imágenes en el DOM
+  const domImages = document.querySelectorAll('img');
+  console.log(`🖼️  Imágenes en DOM: ${domImages.length}`);
+
+  domImages.forEach((img, index) => {
+    console.log(`  [${index}] DOM Image:`, {
+      src: img.src,
+      alt: img.alt,
+      width: img.width,
+      height: img.height,
+      naturalWidth: img.naturalWidth,
+      naturalHeight: img.naturalHeight,
+      complete: img.complete
+    });
+  });
+
+  console.groupEnd();
+};
+
+function sanitizeStyle(styleString) {
+  if (!styleString || typeof styleString !== 'string') return '';
+  return styleString.split(';').map(part => part.trim()).filter(Boolean).map(part => {
+    const [key, ...rest] = part.split(':');
+    if (!key || rest.length === 0) return '';
+    const property = key.trim().toLowerCase();
+    let value = rest.join(':').trim();
+    if (!ALLOWED_STYLES.has(property)) return '';
+    const forbidden = /javascript:|url\(|expression\(|eval\(/i;
+    if (forbidden.test(value)) return '';
+    return `${property}: ${value}`;
+  }).filter(Boolean).join('; ');
+}
+
+function sanitizeHTML(html) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  function clean(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      node.remove();
+      return;
+    }
+
+    if (!ALLOWED_TAGS.has(node.tagName)) {
+      const parent = node.parentNode;
+      while (node.firstChild) parent.insertBefore(node.firstChild, node);
+      parent.removeChild(node);
+      return;
+    }
+
+    const attrs = Array.from(node.attributes);
+    attrs.forEach(attr => {
+      const name = attr.name.toLowerCase();
+      const value = attr.value;
+      if (name === 'style') {
+        const cleanStyle = sanitizeStyle(value);
+        if (cleanStyle) {
+          node.setAttribute('style', cleanStyle);
+        } else {
+          node.removeAttribute('style');
+        }
+        return;
+      }
+      if (node.tagName === 'IMG' && (name === 'src' || name === 'alt' || name === 'width' || name === 'height')) {
+        const forbidden = /javascript:|data:text\/html|data:text\//i;
+        if (forbidden.test(value)) {
+          node.removeAttribute(name);
+        }
+        return;
+      }
+      if (node.tagName === 'A' && name === 'href') {
+        const forbidden = /javascript:|data:/i;
+        if (forbidden.test(value)) {
+          node.removeAttribute('href');
+        } else {
+          node.setAttribute('href', value);
+          node.setAttribute('rel', 'noopener noreferrer');
+          node.setAttribute('target', '_blank');
+        }
+        return;
+      }
+      node.removeAttribute(name);
+    });
+
+    Array.from(node.childNodes).forEach(child => clean(child));
+  }
+
+  Array.from(doc.body.childNodes).forEach(child => clean(child));
+  return doc.body.innerHTML;
+}
+
+function selectElement(el) {
+  document.querySelectorAll('.portfolio-element').forEach(e => {
+    e.style.outline = 'none';
+  });
+
+  selectedElement = el;
+  el.style.outline = '2px solid #00c3ff';
+  
+  const styles = window.getComputedStyle(el);
+  
+  document.getElementById('opacitySlider').value = styles.opacity || 1;
+  document.getElementById('opacityValue').textContent = Math.round((styles.opacity || 1) * 100) + '%';
+  
+  document.getElementById('paddingInput').value = parseInt(styles.padding) || 8;
+  document.getElementById('marginTopInput').value = parseInt(styles.marginTop) || 0;
+  document.getElementById('marginBottomInput').value = parseInt(styles.marginBottom) || 0;
+  document.getElementById('lineHeightInput').value = styles.lineHeight || 1.5;
+  document.getElementById('letterSpacingInput').value = parseInt(styles.letterSpacing) || 0;
+  
+  document.getElementById('borderWidthInput').value = parseInt(styles.borderWidth) || 0;
+  document.getElementById('borderStyleInput').value = styles.borderStyle || 'solid';
+  document.getElementById('borderColorInput').value = styles.borderColor ? rgbToHex(styles.borderColor) : '#667eea';
+  document.getElementById('borderRadiusInput').value = parseInt(styles.borderRadius) || 4;
+  
+  document.getElementById('rotationInput').value = 0;
+  document.getElementById('rotationValue').textContent = '0°';
+  document.getElementById('scaleSlider').value = 1;
+  document.getElementById('scaleValue').textContent = '1x';
+  document.getElementById('rotateXInput').value = 0;
+  document.getElementById('rotateYInput').value = 0;
+  
+  document.getElementById('widthInput').value = parseInt(styles.width) || '';
+  document.getElementById('heightInput').value = parseInt(styles.height) || '';
+  
+  document.getElementById('posXInput').value = parseInt(el.style.left) || 0;
+  document.getElementById('posYInput').value = parseInt(el.style.top) || 0;
+  
+  document.getElementById('visibilityToggle').checked = styles.display !== 'none';
+  document.getElementById('zIndexInput').value = el.style.zIndex || 1;
+}
+
+function rgbToHex(rgb) {
+  if (!rgb || !rgb.includes('rgb')) return '#000000';
+  const values = rgb.match(/\d+/g);
+  if (!values || values.length < 3) return '#000000';
+  const hex = (x) => {
+    return ("0" + parseInt(x).toString(16)).slice(-2);
+  };
+  return "#" + hex(values[0]) + hex(values[1]) + hex(values[2]);
+}
+
+function getContrastColor(bgColor) {
+  if (!bgColor) return '#000';
+
+  const color = bgColor.replace('#', '');
+  const r = parseInt(color.substr(0,2),16);
+  const g = parseInt(color.substr(2,2),16);
+  const b = parseInt(color.substr(4,2),16);
+
+  const brightness = (r*299 + g*587 + b*114) / 1000;
+
+  return brightness > 150 ? '#000000' : '#ffffff';
+}
+
+function applyTextStyles() {
+  if (!selectedElement) {
+    alert("Selecciona un texto primero 👀");
+    return;
+  }
+
+  const color = document.getElementById('textColorPicker').value;
+  const size = document.getElementById('fontSizePicker').value;
+  const font = document.getElementById('fontFamilyPicker').value;
+
+  selectedElement.style.color = color;
+  selectedElement.style.fontSize = size + 'px';
+  selectedElement.style.fontFamily = font;
+}
+
+function applyShadowEffects() {
+  if (!selectedElement && !window.selectedElement) {
+    alert("Selecciona un elemento primero");
+    return;
+  }
+  
+  const el = selectedElement || window.selectedElement;
+  const opacity = document.getElementById('opacitySlider').value;
+  const shadow = document.getElementById('shadowInput').value;
+  const filter = document.getElementById('filterInput').value;
+  
+  el.style.opacity = opacity;
+  if (shadow) el.style.boxShadow = shadow;
+  if (filter) el.style.filter = filter;
+  
+  saveElements();
+}
+
+function applySpacing() {
+  if (!selectedElement && !window.selectedElement) {
+    alert("Selecciona un elemento primero");
+    return;
+  }
+  
+  const el = selectedElement || window.selectedElement;
+  const padding = document.getElementById('paddingInput').value;
+  const marginTop = document.getElementById('marginTopInput').value;
+  const marginBottom = document.getElementById('marginBottomInput').value;
+  const lineHeight = document.getElementById('lineHeightInput').value;
+  const letterSpacing = document.getElementById('letterSpacingInput').value;
+  
+  if (padding) el.style.padding = padding + 'px';
+  if (marginTop) el.style.marginTop = marginTop + 'px';
+  if (marginBottom) el.style.marginBottom = marginBottom + 'px';
+  if (lineHeight) el.style.lineHeight = lineHeight;
+  if (letterSpacing) el.style.letterSpacing = letterSpacing + 'px';
+  
+  saveElements();
+}
+
+function applyBorder() {
+  if (!selectedElement && !window.selectedElement) {
+    alert("Selecciona un elemento primero");
+    return;
+  }
+  
+  const el = selectedElement || window.selectedElement;
+  const width = document.getElementById('borderWidthInput').value;
+  const style = document.getElementById('borderStyleInput').value;
+  const color = document.getElementById('borderColorInput').value;
+  const radius = document.getElementById('borderRadiusInput').value;
+  
+  if (width) el.style.borderWidth = width + 'px';
+  if (style) el.style.borderStyle = style;
+  if (color) el.style.borderColor = color;
+  if (radius) el.style.borderRadius = radius + 'px';
+  
+  saveElements();
+}
+
+function applyTransform() {
+  if (!selectedElement && !window.selectedElement) {
+    alert("Selecciona un elemento primero");
+    return;
+  }
+  
+  const el = selectedElement || window.selectedElement;
+  const rotation = document.getElementById('rotationInput').value || 0;
+  const scale = document.getElementById('scaleSlider').value || 1;
+  const rotateX = document.getElementById('rotateXInput').value || 0;
+  const rotateY = document.getElementById('rotateYInput').value || 0;
+  
+  let transforms = [];
+  if (rotation != 0) transforms.push(`rotate(${rotation}deg)`);
+  if (scale != 1) transforms.push(`scale(${scale})`);
+  if (rotateX != 0) transforms.push(`rotateX(${rotateX}deg)`);
+  if (rotateY != 0) transforms.push(`rotateY(${rotateY}deg)`);
+  
+  if (transforms.length > 0) {
+    el.style.transform = transforms.join(' ');
+    el.style.transformStyle = 'preserve-3d';
+  }
+  
+  saveElements();
+}
+
+function applySize() {
+  if (!selectedElement && !window.selectedElement) {
+    alert("Selecciona un elemento primero");
+    return;
+  }
+  
+  const el = selectedElement || window.selectedElement;
+  const width = document.getElementById('widthInput').value;
+  const height = document.getElementById('heightInput').value;
+  const alignX = document.getElementById('elementAlignXInput').value;
+  
+  if (width) el.style.width = width + 'px';
+  if (height) el.style.height = height + 'px';
+  
+  if (alignX === 'center') {
+    el.style.left = '50%';
+    el.style.transform = (el.style.transform || '') + ' translateX(-50%)';
+  } else if (alignX === 'left') {
+    el.style.left = '0';
+  } else if (alignX === 'right') {
+    el.style.right = '0';
+    el.style.left = 'auto';
+  }
+  
+  saveElements();
+}
+
+function applyPosition() {
+  if (!selectedElement && !window.selectedElement) {
+    alert("Selecciona un elemento primero");
+    return;
+  }
+  
+  const el = selectedElement || window.selectedElement;
+  const x = document.getElementById('posXInput').value;
+  const y = document.getElementById('posYInput').value;
+  
+  if (x !== '') el.style.left = x + 'px';
+  if (y !== '') el.style.top = y + 'px';
+  
+  const idx = window.elements.findIndex(e => e.dom === el);
+  if (idx !== -1) {
+    window.elements[idx].x = parseInt(x) || window.elements[idx].x;
+    window.elements[idx].y = parseInt(y) || window.elements[idx].y;
+  }
+  
+  saveElements();
+}
+
+function applyVisibility() {
+  if (!selectedElement && !window.selectedElement) {
+    alert("Selecciona un elemento primero");
+    return;
+  }
+  
+  const el = selectedElement || window.selectedElement;
+  const visible = document.getElementById('visibilityToggle').checked;
+  const zIndex = document.getElementById('zIndexInput').value;
+  
+  el.style.display = visible ? 'block' : 'none';
+  if (zIndex) el.style.zIndex = zIndex;
+  
+  saveElements();
+}
+
+function generateLinks() {
+  const viewInput = document.getElementById('viewLink');
+  const viewText = document.getElementById('viewLinkText');
+  const goToViewBtn = document.getElementById('goToView');
+  const linksDiv = document.getElementById('links');
+
+  if (!window.portfolioId) return;
+
+  const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/');
+  const viewUrl = `${base}view.html?id=${window.portfolioId}`;
+
+  if (viewInput) viewInput.value = viewUrl;
+  if (viewText) {
+    viewText.href = viewUrl;
+    viewText.textContent = viewUrl;
+  }
+  if (goToViewBtn) {
+    goToViewBtn.href = viewUrl;
+  }
+  if (linksDiv) {
+    linksDiv.style.display = 'block';
+    console.log('✅ Link de vista mostrado');
+  }
+}
+
+function copyLink(id, btn) {
+  const input = document.getElementById(id);
+  if (!input) return;
+
+  navigator.clipboard.writeText(input.value);
+
+  if (btn) {
+    const original = btn.textContent;
+    btn.textContent = "✅";
+    setTimeout(() => btn.textContent = original, 1200);
+  }
+}
+
+function showEditorNotice(message) {
+  const notice = document.getElementById('editorNotice');
+  if (!notice) return;
+  notice.textContent = message;
+}
+
+function setupEditAuth() {
+  authStateObserver(user => {
+    if (user && !user.isAnonymous && user.email) {
+      window.currentUser = user;
+      document.getElementById('editorUI').style.display = 'block';
+      showEditorNotice('Estás conectado como ' + user.email + '. Tus cambios se guardan en tu cuenta.');
+    } else {
+      window.currentUser = user;
+      document.getElementById('editorUI').style.display = 'block';
+      showEditorNotice('📝 Modo edición: Puedes editar este portfolio. Los cambios se guardan localmente cuando presiones Guardar.');
+    }
+  });
+}
+
+function applyStyles(style) {
+  if (!style) return;
+
+  if (style.background) {
+    document.body.style.background = style.background;
+    window.container.style.background = style.background;
+  }
+
+  if (style.backgroundImage) {
+    window.container.style.backgroundImage = style.backgroundImage;
+    window.container.style.backgroundSize = 'cover';
+    window.container.style.backgroundPosition = 'center';
+    window.container.style.backgroundRepeat = 'no-repeat';
+    document.body.style.backgroundImage = style.backgroundImage;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+  }
+
+  if (style.textColor) {
+    document.body.style.color = style.textColor;
+  }
+
+  if (style.fontFamily) {
+    document.body.style.fontFamily = style.fontFamily;
+  }
+
+  if (style.fontSize) {
+    document.body.style.fontSize = style.fontSize;
+  }
+}
+
+
+function createTextElement(data = {}) {
+  const elData = {
+    type: 'text',
+    content: data.html ? data.content : data.content || 'Texto',
+    x: data.x || 40,
+    y: data.y || 40,
+    style: data.style || {},
+    html: !!data.html
+  };
+
+  const el = window.renderElement(elData);
+  if (!el) return;
+
+  window.container.appendChild(el);
+
+  window.elements.push({
+    ...elData,
+    dom: el
+  });
+
+  el.style.cursor = 'move';
+  el.addEventListener('mousedown', (e) => {
+    selectElement(el);
+    window.startDrag(e, el);
+  });
+
+  attachResizeHandle(el);
+}
+
+function createButtonElement(data = {}) {
+  const elData = {
+    type: 'button',
+    content: data.content || 'Botón',
+    x: data.x || 40,
+    y: data.y || 40,
+    style: {
+      ...data.style,
+      padding: '10px 20px',
+      background: '#667eea',
+      color: 'white',
+      border: 'none',
+      borderRadius: '4px',
+      cursor: 'pointer'
+    }
+  };
+
+  const el = window.renderElement(elData);
+  if (!el) return;
+
+  el.addEventListener('click', () => {
+    const url = prompt('URL para el botón (opcional):');
+    if (url) window.open(url, '_blank');
+  });
+
+  window.container.appendChild(el);
+  window.elements.push({ ...elData, dom: el });
+  el.style.cursor = 'move';
+  el.addEventListener('mousedown', (e) => {
+    selectElement(el);
+    window.startDrag(e, el);
+  });
+  attachResizeHandle(el);
+}
+
+function createShapeElement(data = {}) {
+  const shape = data.shape || 'square';
+  const elData = {
+    type: 'shape',
+    content: '',
+    x: data.x || 40,
+    y: data.y || 40,
+    style: {
+      ...data.style,
+      width: '100px',
+      height: '100px',
+      background: '#667eea',
+      borderRadius: shape === 'circle' ? '50%' : '0'
+    },
+    shape: shape
+  };
+
+  const el = document.createElement('div');
+  el.className = 'portfolio-element shape';
+  el.style.position = 'absolute';
+  el.style.left = elData.x + 'px';
+  el.style.top = elData.y + 'px';
+  Object.assign(el.style, elData.style);
+
+  window.container.appendChild(el);
+  window.elements.push({ ...elData, dom: el });
+  el.style.cursor = 'move';
+  el.addEventListener('mousedown', (e) => {
+    selectElement(el);
+    window.startDrag(e, el);
+  });
+  attachResizeHandle(el);
+}
+
+function createDividerElement(data = {}) {
+  const elData = {
+    type: 'divider',
+    content: '',
+    x: data.x || 40,
+    y: data.y || 40,
+    style: {
+      ...data.style,
+      width: '200px',
+      height: '2px',
+      background: '#333'
+    }
+  };
+
+  const el = document.createElement('div');
+  el.className = 'portfolio-element divider';
+  el.style.position = 'absolute';
+  el.style.left = elData.x + 'px';
+  el.style.top = elData.y + 'px';
+  Object.assign(el.style, elData.style);
+
+  window.container.appendChild(el);
+  window.elements.push({ ...elData, dom: el });
+  el.style.cursor = 'move';
+  el.addEventListener('mousedown', (e) => {
+    selectElement(el);
+    window.startDrag(e, el);
+  });
+  attachResizeHandle(el);
+}
+
+function createImageElement(data = {}) {
+  const url = data.content || prompt('URL imagen (ej: https://example.com/imagen.jpg o data:image/...');
+  if (!url) return;
+
+  // ✅ VALIDAR URL DE IMAGEN ANTES DE CREAR
+  const validUrl = validateImageUrl(url);
+  if (!validUrl) {
+    if (url.toLowerCase().startsWith('file://')) {
+      alert('❌ No se pueden usar archivos locales (file://)\n\nSoluciones:\n1. Usa una URL pública (https://...)\n2. O sube el archivo a Firebase Storage\n3. O convierte a base64 con un editor online');
+    } else {
+      alert('❌ La URL de imagen no es válida');
+    }
+    return;
+  }
+
+  if (url.startsWith('data:') && url.length > 100 * 1024) {
+    alert('La imagen es demasiado grande (máx 100KB). Usa una URL externa o una imagen más pequeña.');
+    return;
+  }
+
+  const elData = {
+    type: 'image',
+    content: validUrl,
+    x: data.x || 40,
+    y: data.y || 40,
+    style: data.style || {}
+  };
+
+  const el = window.renderElement(elData);
+  if (!el) return;
+
+  window.container.appendChild(el);
+
+  window.elements.push({
+    ...elData,
+    dom: el
+  });
+
+  el.style.cursor = 'move';
+  el.addEventListener('mousedown', (e) => {
+    selectElement(el);
+    window.startDrag(e, el);
+  });
+
+  attachResizeHandle(el);
+}
+
+function createLinkElement(data = {}) {
+  const url = data.content?.url || data.content || prompt('URL del enlace');
+  if (!url) return;
+
+  const elData = {
+    type: 'link',
+    content: {
+      url: url,
+      text: data.content?.text || url
+    },
+    x: data.x || 40,
+    y: data.y || 40,
+    style: data.style || {}
+  };
+
+  const el = window.renderElement(elData);
+  if (!el) return;
+
+  el.style.cursor = 'move';
+  window.container.appendChild(el);
+
+  window.elements.push({
+    ...elData,
+    dom: el
+  });
+
+  el.addEventListener('mousedown', (e) => {
+    selectElement(el);
+    window.startDrag(e, el);
+  });
+
+  attachResizeHandle(el);
+}
+
+function createNavbarElement(data = {}) {
+  const elData = {
+    type: 'navbar',
+    content: data.html || data.content || '<strong>Barra / Navbar</strong> — añade gifs, links y tu estilo aquí.',
+    x: isValidNumber(data.x) ? data.x : 40,
+    y: isValidNumber(data.y) ? data.y : 40,
+    style: {
+      ...data.style,
+      width: data.style?.width || '100%',
+      height: data.style?.height || '80px',
+      background: data.style?.background || 'rgba(102, 126, 234, 0.18)'
+    },
+    html: !!data.html
+  };
+
+  const el = window.renderElement(elData);
+  if (!el) return;
+
+  el.addEventListener('dblclick', () => {
+    el.contentEditable = true;
+    el.classList.add('editing');
+    el.focus();
+    window.selectElement(el);
+  });
+  el.addEventListener('blur', () => {
+    el.contentEditable = false;
+    el.classList.remove('editing');
+    const index = window.elements.findIndex(e => e.dom === el);
+    if (index !== -1) {
+      window.elements[index].content = el.innerHTML;
+      saveElements();
+    }
+  });
+  el.style.width = elData.style.width;
+  el.style.height = elData.style.height;
+  el.style.minWidth = '100%';
+  el.style.display = 'flex';
+  el.style.alignItems = 'center';
+  el.style.gap = '12px';
+  el.style.padding = '16px 20px';
+  el.style.boxSizing = 'border-box';
+  el.style.overflow = 'hidden';
+
+  window.container.appendChild(el);
+
+  window.elements.push({
+    ...elData,
+    dom: el
+  });
+
+  el.addEventListener('mousedown', (e) => {
+    selectElement(el);
+    window.startDrag(e, el);
+  });
+
+  attachResizeHandle(el);
+}
+
+function attachResizeHandle(el) {
+  const handle = document.createElement('div');
+  handle.className = 'resize-handle hidden';
+  el.appendChild(handle);
+
+  handle.addEventListener('mousedown', (e) => {
+    e.stopPropagation();
+    startResize(e, el);
+  });
+
+  el.addEventListener('click', () => selectElement(el));
+  el.addEventListener('mousedown', () => {
+    document.querySelectorAll('.portfolio-element').forEach(item => {
+      item.querySelector('.resize-handle')?.classList.add('hidden');
+    });
+    handle.classList.remove('hidden');
+  });
+}
+
+function startResize(e, el) {
+  e.preventDefault();
+  e.stopPropagation();
+  window.isResizing = true;
+  window.resizeElement = el;
+  window.resizeStartX = e.clientX;
+  window.resizeStartY = e.clientY;
+  window.resizeStartWidth = parseInt(el.style.width) || el.offsetWidth;
+  window.resizeStartHeight = parseInt(el.style.height) || el.offsetHeight;
+
+  const targetImg = el.querySelector('img');
+  if (targetImg) {
+    window.resizeStartWidth = targetImg.offsetWidth;
+    window.resizeStartHeight = targetImg.offsetHeight;
+  }
+}
+
+function setCanvasBackgroundImage(url) {
+  if (!url) return;
+  const validUrl = validateImageUrl(url);
+  if (!validUrl) return;
+
+  const safeUrl = validUrl.replace(/"/g, '\\"');
+  const cssValue = `url("${safeUrl}")`;
+
+  window.container.style.background = 'transparent';
+  window.container.style.backgroundImage = cssValue;
+  window.container.style.backgroundSize = 'cover';
+  window.container.style.backgroundPosition = 'center';
+  window.container.style.backgroundRepeat = 'no-repeat';
+
+  document.body.style.background = 'transparent';
+  document.body.style.backgroundImage = cssValue;
+  document.body.style.backgroundSize = 'cover';
+  document.body.style.backgroundPosition = 'center';
+}
+
+function applyPageBackgroundColor() {
+  const color = document.getElementById('pageBackgroundColorPicker')?.value;
+  if (!color) return;
+  window.container.style.background = color;
+  window.container.style.backgroundImage = '';
+  document.body.style.background = color;
+  document.body.style.backgroundImage = '';
+}
+
+function setCanvasBackgroundImageFromInput() {
+  const input = document.getElementById('backgroundImageUrl');
+  const url = input?.value?.trim();
+  if (!url) {
+    alert('Ingresa una URL de imagen de fondo válida.');
+    return;
+  }
+
+  const validUrl = validateImageUrl(url);
+  if (!validUrl) {
+    alert('La URL de fondo no es válida. Usa http, https, data o blob.');
+    return;
+  }
+
+  const loader = document.createElement('div');
+  loader.textContent = 'Cargando imagen de fondo...';
+  Object.assign(loader.style, {
+    position: 'fixed',
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+    background: 'rgba(0,0,0,0.75)',
+    color: '#fff',
+    padding: '16px 20px',
+    borderRadius: '12px',
+    zIndex: '9999'
+  });
+  document.body.appendChild(loader);
+
+  const testImage = new Image();
+  testImage.onload = () => {
+    setCanvasBackgroundImage(validUrl);
+    document.body.removeChild(loader);
+  };
+  testImage.onerror = () => {
+    document.body.removeChild(loader);
+    alert('No se pudo cargar la imagen de fondo. Verifica la URL e inténtalo de nuevo.');
+  };
+  testImage.src = validUrl;
+}
+
+async function uploadBackgroundImage() {
+  const fileInput = document.getElementById('backgroundUpload');
+  const file = fileInput?.files?.[0];
+  if (!file) return;
+
+  const loadingMsg = document.createElement('div');
+  loadingMsg.textContent = '📤 Subiendo imagen de fondo...';
+  Object.assign(loadingMsg.style, {
+    position: 'fixed',
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+    background: 'rgba(0,0,0,0.8)',
+    color: 'white',
+    padding: '20px',
+    borderRadius: '8px',
+    zIndex: '9999'
+  });
+  document.body.appendChild(loadingMsg);
+
+  try {
+    const elementId = `bg_${Date.now()}`;
+    const publicUrl = await uploadImageToStorage(file, window.portfolioId, elementId);
+    setCanvasBackgroundImage(publicUrl);
+  } catch (error) {
+    console.error('❌ Error subiendo imagen de fondo:', error);
+    alert(`❌ Error al subir imagen de fondo: ${error.message}`);
+  } finally {
+    if (loadingMsg.parentNode) document.body.removeChild(loadingMsg);
+    if (fileInput) fileInput.value = '';
+  }
+}
+
+async function uploadFrameImage() {
+  const fileInput = document.getElementById('frameUpload');
+  const file = fileInput?.files?.[0];
+  const frame = document.getElementById('canvasFrame');
+  if (!file || !frame) return;
+
+  const loadingMsg = document.createElement('div');
+  loadingMsg.textContent = '📤 Subiendo imagen de marco...';
+  Object.assign(loadingMsg.style, {
+    position: 'fixed',
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+    background: 'rgba(0,0,0,0.8)',
+    color: 'white',
+    padding: '20px',
+    borderRadius: '8px',
+    zIndex: '9999'
+  });
+  document.body.appendChild(loadingMsg);
+
+  try {
+    const elementId = `frame_${Date.now()}`;
+    const publicUrl = await uploadImageToStorage(file, window.portfolioId, elementId);
+    frame.style.backgroundImage = `url("${publicUrl.replace(/"/g, '\\"')}")`;
+    frame.style.backgroundSize = 'cover';
+    frame.style.backgroundPosition = 'center';
+    frame.classList.add('frame-image');
+  } catch (error) {
+    console.error('❌ Error subiendo imagen de marco:', error);
+    alert(`❌ Error al subir imagen de marco: ${error.message}`);
+  } finally {
+    if (loadingMsg.parentNode) document.body.removeChild(loadingMsg);
+    if (fileInput) fileInput.value = '';
+  }
+}
+
+function applyFrameSettings() {
+  const frame = document.getElementById('canvasFrame');
+  const color = document.getElementById('frameColorPicker')?.value || '#3d6efb';
+  const shape = document.getElementById('frameShapePicker')?.value;
+  if (!frame) return;
+
+  frame.style.borderColor = color;
+  frame.style.borderStyle = 'solid';
+  frame.style.borderWidth = '4px';
+
+  switch (shape) {
+    case 'rounded':
+      frame.style.borderRadius = '24px';
+      break;
+    case 'oval':
+      frame.style.borderRadius = '50px';
+      break;
+    case 'none':
+      frame.style.borderStyle = 'none';
+      frame.style.borderRadius = '0';
+      break;
+    default:
+      frame.style.borderRadius = '18px';
+      break;
+  }
+}
+
+function clearFrame() {
+  const frame = document.getElementById('canvasFrame');
+  if (!frame) return;
+  frame.style.backgroundImage = '';
+  frame.style.backgroundSize = '';
+  frame.style.backgroundPosition = '';
+  frame.style.borderStyle = 'solid';
+  frame.style.borderColor = '#3d6efb';
+  frame.style.borderRadius = '18px';
+  frame.classList.remove('frame-image');
+}
+
+function openBackgroundUpload() {
+  const input = document.getElementById('backgroundUpload');
+  input?.click();
+}
+
+function addTextVariant(type) {
+  const variants = {
+    title: {
+      content: 'Título principal',
+      style: { fontSize: '34px', fontWeight: '700', color: '#222', lineHeight: '1.1' }
+    },
+    subtitle: {
+      content: 'Subtítulo atractivo',
+      style: { fontSize: '22px', fontWeight: '600', color: '#333', lineHeight: '1.3' }
+    },
+    description: {
+      content: 'Describe tu proyecto, experiencia o habilidades en un párrafo claro.',
+      style: { fontSize: '16px', color: '#444', lineHeight: '1.7' }
+    },
+    list: {
+      html: '<ul><li>Elemento 1</li><li>Elemento 2</li><li>Elemento 3</li></ul>',
+      style: { fontSize: '16px', color: '#444', lineHeight: '1.7' }
+    }
+  };
+
+  const variant = variants[type] || variants.description;
+  createTextElement({
+    content: variant.content,
+    html: variant.html,
+    style: variant.style,
+    x: 40,
+    y: 40
+  });
+}
+
+function applyTextStyle(style) {
+  if (!selectedElement || !selectedElement.classList.contains('text')) {
+    alert('Selecciona un elemento de texto primero');
+    return;
+  }
+  const selection = window.getSelection();
+  if (!selection.rangeCount) return;
+
+  const range = selection.getRangeAt(0);
+  const span = document.createElement('span');
+
+  switch (style) {
+    case 'bold':
+      span.style.fontWeight = 'bold';
+      break;
+    case 'italic':
+      span.style.fontStyle = 'italic';
+      break;
+    case 'underline':
+      span.style.textDecoration = 'underline';
+      break;
+    case 'left':
+      selectedElement.style.textAlign = 'left';
+      return;
+    case 'center':
+      selectedElement.style.textAlign = 'center';
+      return;
+    case 'right':
+      selectedElement.style.textAlign = 'right';
+      return;
+  }
+
+  range.surroundContents(span);
+}
+
+function bringToFront() {
+  if (!selectedElement) return;
+  const maxZ = Math.max(...Array.from(document.querySelectorAll('.portfolio-element')).map(el => parseInt(el.style.zIndex) || 1));
+  selectedElement.style.zIndex = maxZ + 1;
+}
+
+function sendToBack() {
+  if (!selectedElement) return;
+  const minZ = Math.min(...Array.from(document.querySelectorAll('.portfolio-element')).map(el => parseInt(el.style.zIndex) || 1));
+  selectedElement.style.zIndex = Math.max(1, minZ - 1);
+}
+
+function moveUp() {
+  if (!selectedElement) return;
+  const currentZ = parseInt(selectedElement.style.zIndex) || 1;
+  selectedElement.style.zIndex = currentZ + 1;
+}
+
+function moveDown() {
+  if (!selectedElement) return;
+  const currentZ = parseInt(selectedElement.style.zIndex) || 1;
+  selectedElement.style.zIndex = Math.max(1, currentZ - 1);
+}
+
+function updateZoom() {
+  const zoom = document.getElementById('zoomSlider').value;
+  document.getElementById('zoomValue').textContent = zoom + '%';
+  window.container.style.transform = `scale(${zoom / 100})`;
+  window.container.style.transformOrigin = 'top left';
+}
+
+function addText() {
+  createTextElement();
+}
+
+function addSimpleText() {
+  const elData = {
+    type: 'text',
+    content: 'Texto',
+    x: 40,
+    y: 40,
+    style: {}
+  };
+
+  const el = window.renderElement(elData);
+  if (!el) return;
+
+  window.container.appendChild(el);
+  window.elements.push({ ...elData, dom: el });
+  el.style.cursor = 'move';
+  el.addEventListener('mousedown', (e) => {
+    selectElement(el);
+    window.startDrag(e, el);
+  });
+  attachResizeHandle(el);
+}
+
+function addImage() {
+  // Mostrar opciones al usuario
+  const choice = confirm('¿Quieres subir una imagen desde tu dispositivo?\n\n' +
+                        'OK = Subir archivo\n' +
+                        'Cancelar = Ingresar URL');
+
+  if (choice) {
+    // Subir archivo desde dispositivo
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        uploadAndCreateImageElement(file);
+      }
+    };
+    input.click();
+  } else {
+    // Ingresar URL manualmente
+    createImageElement();
+  }
+}
+
+// ✅ NUEVA FUNCIÓN: Subir imagen a Firebase Storage y crear elemento
+async function uploadAndCreateImageElement(file) {
+  try {
+    console.log('📤 Iniciando subida de imagen:', file.name);
+
+    // Mostrar indicador de carga
+    const loadingMsg = document.createElement('div');
+    loadingMsg.textContent = '📤 Subiendo imagen...';
+    loadingMsg.style.position = 'fixed';
+    loadingMsg.style.top = '50%';
+    loadingMsg.style.left = '50%';
+    loadingMsg.style.transform = 'translate(-50%, -50%)';
+    loadingMsg.style.background = 'rgba(0,0,0,0.8)';
+    loadingMsg.style.color = 'white';
+    loadingMsg.style.padding = '20px';
+    loadingMsg.style.borderRadius = '8px';
+    loadingMsg.style.zIndex = '9999';
+    document.body.appendChild(loadingMsg);
+
+    // Generar ID único para el elemento
+    const elementId = `img_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+    // Subir a Firebase Storage
+    const publicUrl = await uploadImageToStorage(file, window.portfolioId, elementId);
+
+    // Remover indicador de carga
+    document.body.removeChild(loadingMsg);
+
+    console.log('✅ Imagen subida exitosamente. URL:', publicUrl);
+
+    // Crear elemento con la URL pública
+    const elData = {
+      type: 'image',
+      content: publicUrl, // ← URL PÚBLICA DE FIREBASE STORAGE
+      x: 40,
+      y: 40,
+      style: {}
+    };
+
+    const el = window.renderElement(elData);
+    if (!el) {
+      alert('❌ Error creando elemento de imagen');
+      return;
+    }
+
+    window.container.appendChild(el);
+
+    window.elements.push({
+      ...elData,
+      dom: el
+    });
+
+    el.style.cursor = 'move';
+    el.addEventListener('mousedown', (e) => {
+      selectElement(el);
+      window.startDrag(e, el);
+    });
+
+    attachResizeHandle(el);
+
+    console.log('✅ Elemento de imagen creado exitosamente');
+
+  } catch (error) {
+    console.error('❌ Error subiendo imagen:', error);
+
+    // Remover indicador de carga si existe
+    const loadingMsg = document.querySelector('div[style*="Subiendo imagen"]');
+    if (loadingMsg) document.body.removeChild(loadingMsg);
+
+    alert(`❌ Error al subir imagen: ${error.message}`);
+  }
+}
+
+function addButton() {
+  createButtonElement();
+}
+
+function addShape() {
+  const shape = prompt('Tipo de forma: square, circle');
+  createShapeElement({ shape: shape || 'square' });
+}
+
+function addDivider() {
+  createDividerElement();
+}
+
+function addNavbar() {
+  createNavbarElement();
+}
+
+function addLink() {
+  createLinkElement();
+}
+
+function collectFormData() {
+  saveCurrentPageState();
+
+  // ✅ VALIDAR POSICIONES AL GUARDAR
+  const data = {
+    title: window.titleInput.value || 'Portfolio',
+    elements: window.elements.map(el => {
+      // Extraer y validar posición
+      const posX = parseInt(el.dom.style.left);
+      const posY = parseInt(el.dom.style.top);
+      
+      const x = isValidNumber(posX) ? posX : (isValidNumber(el.x) ? el.x : 40);
+      const y = isValidNumber(posY) ? posY : (isValidNumber(el.y) ? el.y : 40);
+
+      return {
+        type: el.type,
+        content: el.type === 'text' || el.type === 'navbar'
+          ? sanitizeHTML(el.dom.innerHTML)
+          : el.type === 'image'
+          ? el.dom.querySelector('img')?.src || ''
+          : el.type === 'link'
+          ? {
+              url: el.dom.querySelector('a')?.href || '#',
+              text: el.dom.querySelector('a')?.textContent || 'Link'
+            }
+          : el.dom.textContent || '',
+        x: x,
+        y: y,
+        style: {
+          color: el.dom?.style?.color || '',
+          fontSize: el.dom?.style?.fontSize || '',
+          fontFamily: el.dom?.style?.fontFamily || '',
+          fontWeight: el.dom?.style?.fontWeight || '',
+          lineHeight: el.dom?.style?.lineHeight || '',
+          width: el.dom?.style?.width || '',
+          height: el.dom?.style?.height || '',
+          background: el.dom?.style?.background || '',
+          backgroundImage: el.dom?.style?.backgroundImage || ''
+        }
+      };
+    }),
+    style: {
+      background: window.container.style.background || '',
+      backgroundImage: window.container.style.backgroundImage || '',
+      frameImage: document.getElementById('canvasFrame')?.style?.backgroundImage || '',
+      frameColor: document.getElementById('canvasFrame')?.style?.borderColor || '#3d6efb',
+      frameShape: document.getElementById('canvasFrame')?.style?.borderRadius || '0'
+    },
+    template: currentTemplate,
+    showBorders: showBorders
+  };
+
+  console.log('Datos recolectados:', data);
+  const size = JSON.stringify(data).length;
+  console.log('Tamaño estimado:', size, 'caracteres');
+
+  return data;
+}
+
+function saveCurrentPageState() {
+  if (!window.container) return;
+
+  const elements = Array.from(window.container.querySelectorAll('.portfolio-element'));
+  window.elements = elements.map((el) => {
+    const type = el.classList.contains('image')
+      ? 'image'
+      : el.classList.contains('link')
+      ? 'link'
+      : el.classList.contains('navbar')
+      ? 'navbar'
+      : 'text';
+
+    const content = type === 'image'
+      ? el.querySelector('img')?.src || ''
+      : type === 'link'
+      ? {
+          url: el.querySelector('a')?.href || '#',
+          text: el.querySelector('a')?.textContent || 'Link'
+        }
+      : el.innerHTML;
+
+    const style = {
+      color: el.style.color || '',
+      fontSize: el.style.fontSize || '',
+      fontFamily: el.style.fontFamily || '',
+      fontWeight: el.style.fontWeight || '',
+      lineHeight: el.style.lineHeight || '',
+      width: el.style.width || '',
+      height: el.style.height || '',
+      background: el.style.background || '',
+      backgroundImage: el.style.backgroundImage || ''
+    };
+
+    // ✅ VALIDAR POSICIÓN AL GUARDAR STATE
+    const posX = parseInt(el.style.left);
+    const posY = parseInt(el.style.top);
+    
+    const x = isValidNumber(posX) ? posX : 40;
+    const y = isValidNumber(posY) ? posY : 40;
+
+    return {
+      type,
+      content,
+      x: x,
+      y: y,
+      style,
+      dom: el
+    };
+  });
+}
+
+function loadCurrentPage() {
+  if (!Array.isArray(window.elements)) return;
+
+  const savedElements = window.elements.slice();
+  window.container.innerHTML = '';
+  window.elements = [];
+
+  savedElements.forEach((elData) => {
+    if (!elData || !elData.type) return;
+
+    if (elData.type === 'text') {
+      createTextElement({ ...elData, html: true });
+    } else if (elData.type === 'image') {
+      createImageElement(elData);
+    } else if (elData.type === 'link') {
+      createLinkElement(elData);
+    } else if (elData.type === 'navbar') {
+      createNavbarElement({ ...elData, html: true });
+    }
+  });
+}
+
+function addBackgroundImageInput() {
+  document.getElementById('backgroundUpload')?.click();
+}
+
+function bindEditorButtons() {
+  document.getElementById('borderToggleEdit')?.addEventListener('click', toggleBordersEdit);
+  document.getElementById('addTextButton')?.addEventListener('click', addText);
+  document.getElementById('addSimpleText')?.addEventListener('click', addSimpleText);
+  document.getElementById('addImageButton')?.addEventListener('click', addImage);
+  document.getElementById('addNavbarButton')?.addEventListener('click', addNavbar);
+  document.getElementById('addBackgroundButton')?.addEventListener('click', addBackgroundImageInput);
+  document.getElementById('addLinkButton')?.addEventListener('click', addLink);
+  document.getElementById('titleVariantButton')?.addEventListener('click', () => addTextVariant('title'));
+  document.getElementById('subtitleVariantButton')?.addEventListener('click', () => addTextVariant('subtitle'));
+  document.getElementById('descriptionVariantButton')?.addEventListener('click', () => addTextVariant('description'));
+  document.getElementById('listVariantButton')?.addEventListener('click', () => addTextVariant('list'));
+  document.getElementById('addButtonElement')?.addEventListener('click', () => createButtonElement());
+  document.getElementById('addShapeElement')?.addEventListener('click', () => createShapeElement());
+  document.getElementById('addDividerElement')?.addEventListener('click', () => createDividerElement());
+  document.getElementById('boldText')?.addEventListener('click', () => applyTextStyle('bold'));
+  document.getElementById('italicText')?.addEventListener('click', () => applyTextStyle('italic'));
+  document.getElementById('underlineText')?.addEventListener('click', () => applyTextStyle('underline'));
+  document.getElementById('alignLeft')?.addEventListener('click', () => applyTextStyle('left'));
+  document.getElementById('alignCenter')?.addEventListener('click', () => applyTextStyle('center'));
+  document.getElementById('alignRight')?.addEventListener('click', () => applyTextStyle('right'));
+  document.getElementById('bringToFront')?.addEventListener('click', bringToFront);
+  document.getElementById('sendToBack')?.addEventListener('click', sendToBack);
+  document.getElementById('moveUp')?.addEventListener('click', moveUp);
+  document.getElementById('moveDown')?.addEventListener('click', moveDown);
+  document.getElementById('zoomSlider')?.addEventListener('input', updateZoom);
+  document.getElementById('uploadFrameButton')?.addEventListener('click', () => document.getElementById('frameUpload')?.click());
+  document.getElementById('frameUpload')?.addEventListener('change', uploadFrameImage);
+  document.getElementById('applyFrameButton')?.addEventListener('click', applyFrameSettings);
+  document.getElementById('clearFrameButton')?.addEventListener('click', clearFrame);
+  document.getElementById('applyBackgroundUrlButton')?.addEventListener('click', setCanvasBackgroundImageFromInput);
+  document.getElementById('uploadBackgroundButton')?.addEventListener('click', () => document.getElementById('backgroundUpload')?.click());
+  document.getElementById('backgroundUpload')?.addEventListener('change', uploadBackgroundImage);
+  document.getElementById('applyPageBackgroundColorButton')?.addEventListener('click', applyPageBackgroundColor);
+  document.getElementById('duplicateElementButton')?.addEventListener('click', duplicateSelectedElement);
+  document.getElementById('deleteElementButton')?.addEventListener('click', deleteSelectedElement);
+  document.getElementById('applyTextStylesButton')?.addEventListener('click', applyTextStyles);
+  document.getElementById('saveChangesButton')?.addEventListener('click', saveChanges);
+  document.getElementById('applyPageHeightButton')?.addEventListener('click', applyPageHeight);
+  
+  document.getElementById('applyShadowEffectsButton')?.addEventListener('click', applyShadowEffects);
+  document.getElementById('applySpacingButton')?.addEventListener('click', applySpacing);
+  document.getElementById('applyBorderButton')?.addEventListener('click', applyBorder);
+  document.getElementById('applyTransformButton')?.addEventListener('click', applyTransform);
+  document.getElementById('applySizeButton')?.addEventListener('click', applySize);
+  document.getElementById('applyPositionButton')?.addEventListener('click', applyPosition);
+  document.getElementById('applyVisibilityButton')?.addEventListener('click', applyVisibility);
+  
+  document.getElementById('opacitySlider')?.addEventListener('input', (e) => {
+    document.getElementById('opacityValue').textContent = Math.round(e.target.value * 100) + '%';
+  });
+  document.getElementById('rotationInput')?.addEventListener('input', (e) => {
+    document.getElementById('rotationValue').textContent = e.target.value + '°';
+  });
+  document.getElementById('scaleSlider')?.addEventListener('input', (e) => {
+    document.getElementById('scaleValue').textContent = parseFloat(e.target.value).toFixed(1) + 'x';
+  });
+  
+  document.getElementById('viewPreviewButton')?.addEventListener('click', () => {
+    const viewUrl = document.getElementById('viewLink')?.value || '#';
+    window.open(viewUrl, '_blank');
+  });
+
+  // Toggle para grupos
+  document.querySelectorAll('.editor-group-header').forEach(header => {
+    header.addEventListener('click', () => {
+      header.closest('.editor-group').classList.toggle('collapsed');
+    });
+  });
+}
+
+function applyPageHeight() {
+  const height = document.getElementById('pageHeightInput').value;
+  if (height && height >= 100) {
+    window.container.style.minHeight = height + 'px';
+    // Opcional: guardar en portfolioData
+  }
+}
+
+function insertImageToNavbar() {
+  if (!selectedElement || !selectedElement.classList.contains('navbar')) {
+    alert('Selecciona una navbar primero (haz doble clic para editar)');
+    return;
+  }
+  const url = prompt('URL de la imagen o GIF (ej: https://example.com/gif.gif):');
+  if (url) {
+    const isGif = url.toLowerCase().includes('.gif');
+    const style = isGif ? 'height: 30px; margin: 0 10px; vertical-align: middle;' : 'height: 30px; margin: 0 10px; vertical-align: middle;';
+    selectedElement.innerHTML += `<img src="${url}" style="${style}">`;
+    const index = window.elements.findIndex(e => e.dom === selectedElement);
+    if (index !== -1) {
+      window.elements[index].content = selectedElement.innerHTML;
+    }
+  }
+}
+
+function changeNavbarBackground() {
+  if (!selectedElement || !selectedElement.classList.contains('navbar')) {
+    alert('Selecciona una navbar primero');
+    return;
+  }
+  const color = prompt('Color de fondo (ej: #ff0000 o rgba(255,0,0,0.5)) o URL de imagen:');
+  if (color) {
+    if (color.startsWith('http') || color.startsWith('data:')) {
+      selectedElement.style.backgroundImage = `url(${color})`;
+      selectedElement.style.backgroundSize = 'cover';
+    } else {
+      selectedElement.style.background = color;
+    }
+    const index = window.elements.findIndex(e => e.dom === selectedElement);
+    if (index !== -1) {
+      window.elements[index].style = { ...window.elements[index].style, background: selectedElement.style.background };
+    }
+  }
+}
+
+function addLinkToNavbar() {
+  if (!selectedElement || !selectedElement.classList.contains('navbar')) {
+    alert('Selecciona una navbar primero (haz doble clic para editar)');
+    return;
+  }
+  const text = prompt('Texto del link:');
+  const url = prompt('URL del link:');
+  if (text && url) {
+    selectedElement.innerHTML += `<a href="${url}" target="_blank" style="color: white; text-decoration: none; margin: 0 10px;">${text}</a>`;
+    const index = window.elements.findIndex(e => e.dom === selectedElement);
+    if (index !== -1) {
+      window.elements[index].content = selectedElement.innerHTML;
+    }
+  }
+}
+
+async function saveChanges() {
+  console.log('Usuario actual:', window.currentUser);
+  console.log('Es anónimo:', window.currentUser?.isAnonymous);
+  if (!window.currentUser || window.currentUser.isAnonymous) {
+    alert('Debes iniciar sesión con una cuenta real (correo y contraseña) para guardar cambios.');
+    return;
+  }
+
+  saveCurrentPageState();
+  const data = collectFormData();
+
+  try {
+    console.log('Guardando cambios...');
+    console.log('Llamando updatePortfolio con ID:', window.portfolioId);
+    await updatePortfolio(window.portfolioId, data);
+    console.log('updatePortfolio completado');
+
+    console.log('✅ Cambios guardados correctamente');
+    localStorage.setItem(`portfolio-updated-${window.portfolioId}`, Date.now().toString());
+    
+    // Recargar datos sin full reload
+    window.portfolioData = await window.getPortfolio(window.portfolioId);
+    loadCurrentPage();
+    
+    alert("✅ Portfolio guardado correctamente!");
+  } catch (e) {
+    console.error('Error al guardar:', e);
+    alert("❌ Error al guardar: " + e.message);
+  }
+}
+
+function initTemplateSelector() {
+  const selector = document.getElementById('templateSelectorEdit');
+  if (!selector) return;
+
+  const templates = listTemplates();
+  selector.innerHTML = '';
+
+  templates.forEach(template => {
+    const btn = document.createElement('button');
+    btn.style.width = '100%';
+    btn.dataset.template = template.id;
+    btn.className = 'btn-secondary';
+    if (template.id === currentTemplate) {
+      btn.style.background = '#3d6efb';
+      btn.style.color = 'white';
+    }
+    btn.textContent = `${template.icon} ${template.name}`;
+    btn.onclick = () => applyTemplate(template.id);
+    selector.appendChild(btn);
+  });
+
+  initPresetSelectorEdit();
+}
+
+function initPresetSelectorEdit() {
+  const selector = document.getElementById('presetSelectorEdit');
+  if (!selector) return;
+
+  selector.innerHTML = '';
+  const presets = getTemplatePresets(currentTemplate);
+
+  presets.forEach(preset => {
+    const btn = document.createElement('button');
+    btn.style.width = '100%';
+    btn.className = 'btn-secondary';
+    btn.textContent = preset.label;
+    btn.onclick = () => createTextElement({ content: preset.content, x: 40, y: 40 });
+    selector.appendChild(btn);
+  });
+}
+
+function applyTemplate(templateId) {
+  const template = getTemplate(templateId);
+  if (!template) return;
+
+  currentTemplate = templateId;
+  const container = document.getElementById('portfolioContainer') || window.container;
+  if (!container) return;
+
+  // Solo aplicar el fondo de la plantilla si no hay una imagen de fondo personalizada
+  if (!container.style.backgroundImage) {
+    container.style.background = template.background;
+  }
+
+  if (template.showBorders !== undefined) {
+    showBorders = template.showBorders;
+    document.querySelectorAll('.portfolio-element').forEach(item => {
+      applyTemplateCSS(item, template);
+      item.style.border = showBorders ? '2px solid ' + (template.accentColor || '#3d6efb') : 'none';
+    });
+  }
+
+  const selector = document.getElementById('templateSelectorEdit');
+  if (selector) {
+    selector.querySelectorAll('button').forEach(btn => {
+      btn.style.background = '';
+      btn.style.color = '';
+      btn.classList.remove('active');
+    });
+    document.querySelector(`[data-template="${templateId}"]`)?.classList.add('active');
+  }
+
+  initPresetSelectorEdit();
+  // console.log('Template aplicado:', templateId); // Optimizado: quitar log
+}
+
+function toggleBordersEdit() {
+  showBorders = !showBorders;
+  const btn = document.getElementById('borderToggleEdit');
+  btn.textContent = showBorders ? '✓ Bordes ACTIVADOS' : 'Desactivado';
+  btn.style.background = showBorders ? '#3d6efb' : '#eef3ff';
+  btn.style.color = showBorders ? 'white' : '#333';
+
+  document.querySelectorAll('.portfolio-element').forEach(item => {
+    if (showBorders) {
+      item.style.border = '2px solid ' + (getTemplate(currentTemplate).accentColor || '#3d6efb');
+    } else {
+      item.style.border = 'none';
+    }
+  });
+}
+
+function duplicateSelectedElement() {
+  if (!selectedElement) {
+    alert('Selecciona un elemento para duplicar');
+    return;
+  }
+
+  const clone = selectedElement.cloneNode(true);
+  
+  // ✅ VALIDAR POSICIÓN AL DUPLICAR
+  const posX = parseInt(selectedElement.style.left);
+  const posY = parseInt(selectedElement.style.top);
+  const x = isValidNumber(posX) ? posX : 40;
+  const y = isValidNumber(posY) ? posY : 40;
+  
+  clone.style.left = (x + 20) + 'px';
+  clone.style.top = (y + 20) + 'px';
+  clone.style.cursor = 'move';
+  clone.addEventListener('mousedown', (e) => {
+    selectElement(clone);
+    window.startDrag(e, clone);
+  });
+
+  window.container.appendChild(clone);
+
+  // ✅ VALIDAR POSICIÓN AL GUARDAR EN ARRAY
+  const clonePosX = parseInt(clone.style.left);
+  const clonePosY = parseInt(clone.style.top);
+  const cloneX = isValidNumber(clonePosX) ? clonePosX : 40;
+  const cloneY = isValidNumber(clonePosY) ? clonePosY : 40;
+
+  window.elements.push({
+    type: selectedElement.classList.contains('image') ? 'image' : selectedElement.classList.contains('link') ? 'link' : 'text',
+    content: selectedElement.classList.contains('image') ? selectedElement.querySelector('img')?.src : selectedElement.classList.contains('link') ? selectedElement.querySelector('a')?.href : selectedElement.innerHTML,
+    x: cloneX,
+    y: cloneY,
+    dom: clone
+  });
+}
+
+function deleteSelectedElement() {
+  if (!selectedElement) {
+    alert('Selecciona un elemento para eliminar');
+    return;
+  }
+
+  window.elements = window.elements.filter(item => item.dom !== selectedElement);
+  selectedElement.remove();
+  selectedElement = null;
+}
+
+window.getParam = function(name) {
+  return new URLSearchParams(window.location.search).get(name);
+};
+
+window.selectElement = function(el) {
+  document.querySelectorAll('.portfolio-element').forEach(e => {
+    e.classList.remove('selected');
+  });
+
+  if (el) {
+    window.selectedElement = el;
+    el.classList.add('selected');
+    
+    const color = el.style.color || '#333333';
+    const size = el.style.fontSize ? parseInt(el.style.fontSize) : 16;
+    const font = el.style.fontFamily || 'Arial';
+    
+    document.getElementById('textColorPicker').value = rgbToHex(color) || '#333333';
+    document.getElementById('fontSizePicker').value = size;
+    document.getElementById('fontFamilyPicker').value = font;
+  } else {
+    window.selectedElement = null;
+  }
+};
+
+function saveElements() {
+  if (window.updatePortfolio) {
+    // Filtrar elementos duplicados antes de guardar
+    const uniqueElements = window.elements.filter((element, index, self) =>
+      index === self.findIndex(e =>
+        e.type === element.type &&
+        e.content === element.content &&
+        e.x === element.x &&
+        e.y === element.y
+      )
+    );
+
+    console.log(`Guardando ${uniqueElements.length} elementos únicos (de ${window.elements.length} total)`);
+
+    const cleanElements = uniqueElements.map(e => {
+      const { dom, ...clean } = e;
+      return clean;
+    });
+    window.updatePortfolio(window.portfolioId, { elements: cleanElements }).catch(err => console.error('Error saving:', err));
+  }
+}
+
+function sanitizeViewHTML(html) {
+  const allowedTags = ['DIV','P','IMG','H1','H2','H3','H4','H5','H6','SECTION','SPAN','A','UL','OL','LI','B','STRONG','I','EM','BR'];
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  function clean(node) {
+    if (node.nodeType === Node.TEXT_NODE) return;
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      node.remove();
+      return;
+    }
+    if (!allowedTags.includes(node.tagName)) {
+      const parent = node.parentNode;
+      while (node.firstChild) parent.insertBefore(node.firstChild, node);
+      parent.removeChild(node);
+      return;
+    }
+
+    const attrs = Array.from(node.attributes);
+    attrs.forEach(attr => {
+      const name = attr.name.toLowerCase();
+      const value = attr.value;
+      if (name === 'href') {
+        const forbidden = /javascript:|data:/i;
+        if (forbidden.test(value)) {
+          node.removeAttribute(name);
+        } else {
+          node.setAttribute('rel', 'noopener noreferrer');
+          node.setAttribute('target', '_blank');
+        }
+        return;
+      }
+      if (name === 'src' && node.tagName === 'IMG') {
+        const forbidden = /javascript:|data:text\/html|data:text\//i;
+        if (forbidden.test(value)) {
+          node.removeAttribute(name);
+        }
+        return;
+      }
+      if (name !== 'style') {
+        node.removeAttribute(name);
+      }
+      if (name === 'style') {
+        const cleanStyle = value.split(';').map(part => part.trim()).filter(Boolean).filter(stylePart => {
+          const prop = stylePart.split(':')[0]?.trim().toLowerCase();
+          return ['color','background','background-color','font-size','font-family','font-weight','font-style','text-align','margin','margin-top','margin-bottom','margin-left','margin-right','padding','padding-top','padding-bottom','padding-left','padding-right','width','height','border','border-radius','line-height','display','max-width','max-height','text-decoration'].includes(prop);
+        }).join('; ');
+        if (cleanStyle) {
+          node.setAttribute('style', cleanStyle);
+        } else {
+          node.removeAttribute('style');
+        }
+      }
+    });
+
+    Array.from(node.childNodes).forEach(clean);
+  }
+
+  Array.from(doc.body.childNodes).forEach(clean);
+  return doc.body.innerHTML;
+}
+
+window.renderElement = function(elData) {
+  // Optimizado: quitar logs
+  if (!elData || !elData.type) {
+    console.error('ERROR: elemento sin tipo', elData);
+    return null;
+  }
+
+  let node = null;
+  const parseCoord = (value) => {
+    if (typeof value === 'string') {
+      const cleaned = value.trim().replace(/[^0-9.-]/g, '');
+      return cleaned ? Number(cleaned) : null;
+    }
+    return typeof value === 'number' && Number.isFinite(value) ? value : null;
+  };
+
+  const x = parseCoord(elData.x);
+  const y = parseCoord(elData.y);
+  
+  // ✅ VALIDAR Y ASIGNAR POSICIONES SEGURAS EN renderElement
+  const validX = isValidNumber(x) ? x : 40;
+  const validY = isValidNumber(y) ? y : 40;
+
+  if (elData.type === 'text') {
+    node = document.createElement('div');
+    node.className = 'portfolio-element text';
+    const content = String(elData.content || '');
+    node.innerHTML = window.isEditMode ? content : sanitizeViewHTML(content);
+  }
+  else if (elData.type === 'image') {
+    node = document.createElement('div');
+    node.className = 'portfolio-element image';
+
+    const candidates = [
+      elData.src,
+      elData.content,
+      elData.content?.url,
+      elData.content?.src,
+      elData.content?.image,
+      elData.style?.backgroundImage,
+      elData.style?.src,
+      elData.style?.url
+    ];
+
+    let imageSrc = candidates.find(v => typeof v === 'string' && v.trim());
+    imageSrc = String(imageSrc || '').trim();
+
+    const urlMatch = imageSrc.match(/^url\(["']?(.*?)["']?\)$/i);
+    if (urlMatch) imageSrc = urlMatch[1].trim();
+
+    // ✅ DEBUG: LOGGEAR TODAS LAS URLs DE IMÁGENES
+    console.log("IMG URL:", imageSrc);
+
+    // ✅ VALIDAR QUE SEA URL DE IMAGEN
+    if (imageSrc && !imageSrc.startsWith('https://firebasestorage.googleapis.com')) {
+      console.warn(`⚠️ [IMG] URL externa detectada: ${imageSrc}`);
+      console.warn(`💡 Usa Firebase Storage para mejor rendimiento, pero las URLs HTTPS externas también funcionan.`);
+    }
+
+    if (imageSrc) {
+      const img = document.createElement('img');
+
+      // ✅ VALIDAR URL DE IMAGEN EN renderElement
+      const validImageUrl = validateImageUrl(imageSrc);
+
+      if (validImageUrl) {
+        img.src = validImageUrl; // ← EXACTAMENTE la downloadURL
+      } else {
+        // Fallback a placeholder si URL no es válida
+        img.src = 'https://via.placeholder.com/200?text=URL+Inválida';
+      }
+
+      img.alt = 'Image';
+      img.style.maxWidth = '100%';
+      img.style.maxHeight = '100%';
+      img.style.objectFit = 'cover';
+      img.style.display = 'block';
+
+      // ✅ MANEJO DE ERRORES AL CARGAR
+      img.onerror = () => {
+        console.error(`❌ Error cargando imagen: ${imageSrc}`);
+        img.src = 'https://via.placeholder.com/200?text=Error+imagen';
+        img.style.opacity = '0.5';
+      };
+
+      img.onload = () => {
+        console.log(`✅ Imagen cargada exitosamente`);
+      };
+
+      node.appendChild(img);
+    } else {
+      console.warn('WARNING: No image source found', elData);
+      node.style.background = '#f0f0f0';
+      node.style.minWidth = '100px';
+      node.style.minHeight = '100px';
+    }
+  }
+  else if (elData.type === 'link') {
+    node = document.createElement('div');
+    node.className = 'portfolio-element link';
+    const a = document.createElement('a');
+    const linkContent = elData.content;
+    if (typeof linkContent === 'object' && linkContent !== null) {
+      a.href = String(linkContent.url || '#');
+      a.textContent = String(linkContent.text || linkContent.url || 'Link');
+    } else {
+      a.href = String(linkContent || '#');
+      a.textContent = String(linkContent || 'Link');
+    }
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    node.appendChild(a);
+  }
+  else if (elData.type === 'navbar') {
+    node = document.createElement('div');
+    node.className = 'portfolio-element navbar';
+    const content = String(elData.content || 'Navbar');
+    node.innerHTML = window.isEditMode ? content : sanitizeViewHTML(content);
+  }
+  else if (elData.type === 'button') {
+    node = document.createElement('button');
+    node.className = 'portfolio-element button';
+    node.textContent = String(elData.content || 'Botón');
+  }
+  else if (elData.type === 'shape') {
+    node = document.createElement('div');
+    node.className = 'portfolio-element shape';
+    // Estilos aplicados después
+  }
+  else if (elData.type === 'divider') {
+    node = document.createElement('div');
+    node.className = 'portfolio-element divider';
+    // Estilos aplicados después
+  }
+  else {
+    console.error('ERROR: unknown type', elData.type);
+    return null;
+  }
+
+  if (!node) return null;
+
+  // 1. SIEMPRE usar element.x y element.y para posicionamiento (VALIDADOS)
+  node.style.position = 'absolute';
+  node.style.left = `${validX}px`;
+  node.style.top = `${validY}px`;
+
+  // 2. Aplicar el resto de estilos si existen, pero excluir position/left/top para no sobrescribir
+  if (elData.style && typeof elData.style === 'object') {
+    const filteredStyle = {};
+    for (const [key, value] of Object.entries(elData.style)) {
+      if (key !== 'position' && key !== 'left' && key !== 'top' && value !== undefined && value !== null && value !== '') {
+        let styleProp = key;
+        if (key.includes('-')) {
+          styleProp = key.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+        }
+        filteredStyle[styleProp] = value;
+      }
+    }
+    Object.assign(node.style, filteredStyle);
+  }
+
+  // Optimizado: quitar log de styles
+
+  if (elData.type === 'image') {
+    node.style.zIndex = '1';
+  } else {
+    node.style.zIndex = '9999';
+  }
+
+  if (window.portfolioData && window.portfolioData.template) {
+    try {
+      const templateDetails = window.getTemplate(window.portfolioData.template);
+      if (window.applyTemplateCSS) {
+        window.applyTemplateCSS(node, templateDetails);
+      }
+      if (window.portfolioData.showBorders && templateDetails) {
+        node.style.border = `2px solid ${templateDetails.accentColor || '#667eea'}`;
+      }
+    } catch (e) {
+      console.warn('Template error:', e);
+    }
+  }
+
+  if (window.isEditMode) {
+    node.addEventListener('mousedown', (e) => {
+      if (e.target.tagName === 'A') return;
+      if (window.startDrag) window.startDrag(e, node);
+    });
+
+    if (elData.type === 'text') {
+      node.addEventListener('dblclick', () => {
+        node.contentEditable = true;
+        node.classList.add('editing');
+        node.focus();
+        if (window.selectElement) window.selectElement(node);
+      });
+      node.addEventListener('blur', () => {
+        node.contentEditable = false;
+        node.classList.remove('editing');
+        const index = window.elements.findIndex(e => e.dom === node);
+        if (index !== -1) {
+          window.elements[index].content = node.innerHTML;
+          saveElements();
+        }
+      });
+    } else if (elData.type === 'navbar') {
+      node.addEventListener('dblclick', () => {
+        node.contentEditable = true;
+        node.classList.add('editing');
+        node.focus();
+        if (window.selectElement) window.selectElement(node);
+      });
+      node.addEventListener('blur', () => {
+        node.contentEditable = false;
+        node.classList.remove('editing');
+        const index = window.elements.findIndex(e => e.dom === node);
+        if (index !== -1) {
+          window.elements[index].content = node.innerHTML;
+          saveElements();
+        }
+      });
+    }
+
+    node.addEventListener('click', (e) => {
+      if (e.target === node || e.target === node.firstChild) {
+        if (window.selectElement) window.selectElement(node);
+      }
+    });
+  }
+
+  return node;
+};
+
+window.renderViewElement = function(elData) {
+  return window.renderElement(elData);
+};
+
+window.addText = function() {
+  if (!window.isEditMode) return;
+  const container = document.getElementById('portfolioContainer');
+  if (!container) {
+    alert("Contenedor no encontrado");
+    return;
+  }
+
+  const el = document.createElement('div');
+  el.className = 'portfolio-element text';
+  el.textContent = 'Nuevo texto';
+  el.contentEditable = true;
+  el.style.left = '40px';
+  el.style.top = '40px';
+
+  el.addEventListener('mousedown', (e) => {
+    window.startDrag(e, el);
+  });
+
+  el.addEventListener('click', (e) => {
+    window.selectElement(el);
+  });
+
+  container.appendChild(el);
+  window.selectElement(el);
+};
+
+window.applyTextStyles = function() {
+  if (!window.selectedElement) {
+    alert("Selecciona un elemento primero");
+    return;
+  }
+
+  const color = document.getElementById('textColorPicker').value;
+  const size = document.getElementById('fontSizePicker').value;
+  const font = document.getElementById('fontFamilyPicker').value;
+
+  window.selectedElement.style.color = color;
+  window.selectedElement.style.fontSize = size + 'px';
+  window.selectedElement.style.fontFamily = font;
+};
+
+function normalizeArray(value) {
+  return Array.isArray(value) ? value : [];
+}
+
+// ============================================
+// VALIDACIÓN Y NORMALIZACIÓN GLOBAL DE DATOS
+// ============================================
+
+// Helper: Validar si un número es válido
+function isValidNumber(n) {
+  return typeof n === 'number' && !isNaN(n) && isFinite(n);
+}
+
+// ✅ VALIDACIÓN DE IMÁGENES - PREVENIR file:// Y URLS INVÁLIDAS
+function validateImageUrl(imageUrl, elementIndex = 0) {
+  // Validar que imageUrl sea string
+  if (typeof imageUrl !== 'string' || !imageUrl.trim()) {
+    console.warn(`⚠️ [IMG-${elementIndex}] URL de imagen vacía o inválida`);
+    return null;
+  }
+
+  const trimmedUrl = imageUrl.trim();
+
+  // ❌ RECHAZAR URLs con file:// (no funcionan para otros usuarios)
+  if (trimmedUrl.toLowerCase().startsWith('file://')) {
+    console.error(`❌ [IMG-${elementIndex}] URL local (file://) detectada - NO soportado para viewers: ${trimmedUrl}`);
+    console.warn(`⚠️ [IMG-${elementIndex}] Solución: sube la imagen a Firebase Storage o convierte a base64`);
+    return null;
+  }
+
+  // ❌ RECHAZAR URLs sin protocolo válido (posible data: malformado)
+  if (!trimmedUrl.startsWith('http://') &&
+      !trimmedUrl.startsWith('https://') &&
+      !trimmedUrl.startsWith('data:') &&
+      !trimmedUrl.startsWith('blob:')) {
+    console.warn(`⚠️ [IMG-${elementIndex}] URL sin protocolo válido (no http/https/data/blob): ${trimmedUrl.substring(0, 50)}...`);
+    return null;
+  }
+
+  // ⚠️ ADVERTIR SOBRE data: URLs (NO RECOMENDADO)
+  if (trimmedUrl.startsWith('data:')) {
+    console.warn(`⚠️ [IMG-${elementIndex}] URL data: detectada - NO recomendado para producción`);
+    console.warn(`💡 [IMG-${elementIndex}] Usa Firebase Storage para mejor rendimiento y accesibilidad`);
+  }
+
+  // ✅ VERIFICAR QUE SEA URL DE FIREBASE STORAGE (PREFERIDO)
+  if (!trimmedUrl.startsWith('https://firebasestorage.googleapis.com') &&
+      !trimmedUrl.startsWith('data:')) {
+    console.warn(`⚠️ [IMG-${elementIndex}] URL externa detectada: ${trimmedUrl.substring(0, 80)}...`);
+    console.warn(`💡 [IMG-${elementIndex}] Considera subir a Firebase Storage para mejor control`);
+  }
+
+  // ✅ URL válida - LOGGAR para debugging
+  console.log(`✅ [IMG-${elementIndex}] URL válida: ${trimmedUrl.substring(0, 100)}${trimmedUrl.length > 100 ? '...' : ''}`);
+  return trimmedUrl;
+}
+
+// ✅ FUNCIÓN PARA DETECTAR Y MIGRAR IMÁGENES VIEJAS INVÁLIDAS
+function detectAndMigrateOldImages(portfolioData) {
+  if (!portfolioData.elements) return portfolioData;
+
+  const migratedData = { ...portfolioData };
+  migratedData.elements = portfolioData.elements.map((element, index) => {
+    if (element.type === 'image' && element.content) {
+      const imageUrl = String(element.content).trim();
+
+      // ✅ DETECTAR IMÁGENES VIEJAS INVÁLIDAS
+      if (imageUrl.startsWith('blob:') ||
+          imageUrl.startsWith('file://') ||
+          imageUrl.startsWith('data:') ||
+          (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://'))) {
+        console.error(`❌ [MIGRACIÓN-${index}] Imagen vieja inválida detectada: ${imageUrl.substring(0, 50)}...`);
+        console.warn(`⚠️ [MIGRACIÓN-${index}] Reemplazando con placeholder`);
+
+        // Reemplazar con placeholder
+        return {
+          ...element,
+          content: 'https://via.placeholder.com/200?text=Imagen+no+disponible'
+        };
+      }
+
+      // ✅ LOGGEAR TODAS LAS URLs DE IMÁGENES AL CARGAR
+      console.log(`📋 [CARGA-${index}] URL de imagen: ${imageUrl}`);
+
+      // ✅ VALIDAR QUE SEA URL DE FIREBASE STORAGE
+      if (!imageUrl.startsWith('https://firebasestorage.googleapis.com')) {
+        console.warn(`⚠️ [CARGA-${index}] URL NO es de Firebase Storage: ${imageUrl.substring(0, 80)}...`);
+        console.warn(`💡 [CARGA-${index}] Recomendado: usar uploadImageToStorage()`);
+      }
+    }
+
+    return element;
+  });
+
+  return migratedData;
+}
+
+// Normalizar posición de un elemento
+function normalizeElementPosition(element, index) {
+  const hasValidX = isValidNumber(element.x);
+  const hasValidY = isValidNumber(element.y);
+
+  if (!hasValidX || !hasValidY) {
+    // Asignar posición automática basada en índice para evitar superposición
+    const offset = index * 30;
+    return {
+      ...element,
+      x: hasValidX ? element.x : 40 + offset,
+      y: hasValidY ? element.y : 40 + offset
+    };
+  }
+
+  return element;
+}
+
+function normalizePortfolioDataForView(raw) {
+  let data = raw;
+
+  if (!data || typeof data !== 'object') {
+    data = {};
+  }
+
+  // Asegurar que elements sea un array
+  if (!Array.isArray(data.elements)) {
+    data.elements = [];
+  }
+
+  // ✅ MIGRAR IMÁGENES VIEJAS INVÁLIDAS
+  data = detectAndMigrateOldImages(data);
+
+  // ✅ NORMALIZAR POSICIONES AL CARGAR
+  data.elements = data.elements.map((el, index) => {
+    if (!el || typeof el !== 'object') {
+      return null; // Filtrar elementos inválidos
+    }
+    return normalizeElementPosition(el, index);
+  }).filter(el => el !== null); // Remover nulos
+
+  // ✅ LOGGAR ANÁLISIS DE IMÁGENES
+  const images = data.elements.filter(el => el.type === 'image');
+  if (images.length > 0) {
+    console.group('📸 ANÁLISIS DE IMÁGENES');
+    console.log(`Total de imágenes: ${images.length}`);
+    images.forEach((img, i) => {
+      const url = img.content;
+      if (url) {
+        const isFileUrl = typeof url === 'string' && url.toLowerCase().startsWith('file://');
+        const isValid = validateImageUrl(url, i);
+        console.log(`  [${i}] ${isFileUrl ? '❌' : isValid ? '✅' : '⚠️'} ${typeof url === 'string' ? url.substring(0, 100) : 'URL inválida'}`);
+      }
+    });
+    console.groupEnd();
+  }
+
+  console.log('✅ Datos normalizados:', {
+    total_elementos: data.elements.length,
+    elementos_con_posicion: data.elements.filter(el => isValidNumber(el.x) && isValidNumber(el.y)).length,
+    total_imagenes: images.length
+  });
+
+  return data;
+}
+
+
+
+
+
+function renderViewerPage() {
+  if (!window.portfolioData) {
+    console.warn('renderViewerPage: no hay portfolioData para mostrar');
+    return;
+  }
+
+  // Render simple de elementos
+  renderPortfolioElements(window.portfolioData);
+}
+
+function renderPortfolioElements(portfolioData) {
+  const canvas = document.getElementById('portfolioContainer');
+  if (!canvas) return;
+
+  // Limpiar el canvas
+  canvas.innerHTML = '';
+
+  // Usar exclusivamente data.elements
+  const elements = portfolioData.elements || [];
+  console.log(`renderPortfolioElements() elementos=${elements.length}`);
+
+  if (elements.length === 0) {
+    showEmptyPortfolioMessage(canvas, 'Portfolio vacío');
+    return;
+  }
+
+  elements.forEach((element, index) => {
+    if (!element || !element.type) return;
+
+    // ✅ VALIDAR POSICIÓN ANTES DE RENDERIZAR
+    const x = isValidNumber(element.x) ? element.x : (40 + index * 30);
+    const y = isValidNumber(element.y) ? element.y : (40 + index * 30);
+
+    if (!isValidNumber(x) || !isValidNumber(y)) {
+      console.warn(`⚠️ Elemento ${index} tiene posición inválida:`, { x: element.x, y: element.y });
+    }
+
+    // Crear div base
+    const div = document.createElement('div');
+    div.className = 'portfolio-element';
+
+    // POSICIÓN (OBLIGATORIO - VALIDADA)
+    div.style.position = 'absolute';
+    div.style.left = x + 'px';
+    div.style.top = y + 'px';
+
+    // Aplicar estilos
+    if (element.style) {
+      if (element.style.color) div.style.color = element.style.color;
+      if (element.style.fontSize) div.style.fontSize = element.style.fontSize;
+      if (element.style.fontFamily) div.style.fontFamily = element.style.fontFamily;
+      if (element.style.fontWeight) div.style.fontWeight = element.style.fontWeight;
+      if (element.style.lineHeight) div.style.lineHeight = element.style.lineHeight;
+      if (element.style.width) div.style.width = element.style.width;
+      if (element.style.height) div.style.height = element.style.height;
+      if (element.style.background) div.style.background = element.style.background;
+      if (element.style.backgroundImage) div.style.backgroundImage = element.style.backgroundImage;
+    }
+
+    // Render según tipo
+    if (element.type === 'text') {
+      div.innerHTML = element.content || '';
+    } else if (element.type === 'image') {
+      // ✅ VALIDAR URL DE IMAGEN ANTES DE RENDERIZAR
+      const validImageUrl = validateImageUrl(element.content, index);
+      
+      if (validImageUrl) {
+        const img = document.createElement('img');
+        img.src = validImageUrl;
+        img.style.width = '200px';
+        img.style.display = 'block';
+        img.alt = `Imagen ${index}`;
+        
+        // ✅ MANEJO DE ERRORES AL CARGAR IMAGEN
+        img.onerror = () => {
+          console.error(`❌ [IMG-${index}] Fallo al cargar imagen: ${validImageUrl}`);
+          img.src = 'https://via.placeholder.com/200?text=Error+imagen';
+          img.style.opacity = '0.5';
+        };
+        
+        img.onload = () => {
+          console.log(`✅ [IMG-${index}] Imagen cargada exitosamente: ${validImageUrl.substring(0, 80)}...`);
+        };
+        
+        div.appendChild(img);
+      } else {
+        // Mostrar placeholder si URL no es válida
+        console.error(`❌ [IMG-${index}] No se puede renderear imagen - URL inválida`);
+        const placeholder = document.createElement('div');
+        placeholder.style.width = '200px';
+        placeholder.style.height = '200px';
+        placeholder.style.background = '#f0f0f0';
+        placeholder.style.border = '1px solid #ddd';
+        placeholder.style.borderRadius = '4px';
+        placeholder.style.display = 'flex';
+        placeholder.style.alignItems = 'center';
+        placeholder.style.justifyContent = 'center';
+        placeholder.style.color = '#999';
+        placeholder.textContent = '🖼️ Imagen no disponible';
+        div.appendChild(placeholder);
+      }
+    } else if (element.type === 'link') {
+      const a = document.createElement('a');
+      a.href = element.content?.url || '#';
+      a.textContent = element.content?.text || element.content?.url || 'link';
+      a.target = '_blank';
+      div.appendChild(a);
+    } else if (element.type === 'navbar') {
+      div.innerHTML = element.content || '';
+    }
+
+    // Añadir al canvas
+    canvas.appendChild(div);
+  });
+
+  // ✅ APLICAR ESTILOS DEL PORTFOLIO (FONDO, MARCO)
+  if (portfolioData.style) {
+    // Aplicar fondo
+    if (portfolioData.style.backgroundImage) {
+      canvas.style.backgroundImage = portfolioData.style.backgroundImage;
+      canvas.style.backgroundSize = 'cover';
+      canvas.style.backgroundPosition = 'center';
+    } else if (portfolioData.style.background) {
+      canvas.style.background = portfolioData.style.background;
+    }
+
+    // Aplicar marco
+    const frame = document.getElementById('canvasFrame');
+    if (frame && portfolioData.style.frameImage) {
+      frame.style.backgroundImage = portfolioData.style.frameImage;
+      frame.style.backgroundSize = 'cover';
+      frame.style.backgroundPosition = 'center';
+      frame.classList.add('frame-image');
+    }
+    if (frame && portfolioData.style.frameColor) {
+      frame.style.borderColor = portfolioData.style.frameColor;
+    }
+    if (frame && portfolioData.style.frameShape) {
+      frame.style.borderRadius = portfolioData.style.frameShape;
+    }
+  }
+
+  console.log(`Renderizado: ${elements.length} elementos`);
+}
+
+function showEmptyPortfolioMessage(container, message) {
+  const existing = container.querySelector('.portfolio-empty-message');
+  if (existing) existing.remove();
+
+  const msg = document.createElement('div');
+  msg.className = 'portfolio-empty-message';
+  msg.textContent = message;
+  msg.style.margin = '20px auto';
+  msg.style.padding = '18px';
+  msg.style.maxWidth = '500px';
+  msg.style.background = '#f8fafc';
+  msg.style.border = '1px solid #cbd5e1';
+  msg.style.borderRadius = '12px';
+  msg.style.color = '#334155';
+  msg.style.textAlign = 'center';
+  container.appendChild(msg);
+}
+
+
+
+window.saveChanges = async function() {
+  if (!window.isEditMode || !window.portfolioData) {
+    alert("No estás en modo edición");
+    return;
+  }
+
+  if (!window.currentUser || window.currentUser.isAnonymous) {
+    alert("❌ Debes autenticarte para guardar cambios");
+    return;
+  }
+
+  if (window.portfolioData.ownerUid !== window.currentUser.uid) {
+    alert("❌ No eres el dueño de este portfolio");
+    return;
+  }
+
+  try {
+    saveCurrentPageState();
+    const data = collectFormData();
+
+    console.log('Guardando cambios...', data);
+    await window.updatePortfolio(window.portfolioId, data);
+
+    console.log('✅ Cambios guardados correctamente');
+    localStorage.setItem(`portfolio-updated-${window.portfolioId}`, Date.now().toString());
+    alert("✅ Portfolio guardado correctamente!");
+  } catch (e) {
+    console.error('Error al guardar:', e);
+    alert("❌ Error al guardar: " + e.message);
+  }
+};
+
+window.init = async function() {
+  console.log('init() llamado');
+
+  window.portfolioId = window.getParam('id');
+
+  console.log('Portfolio ID:', window.portfolioId);
+
+  if (!window.portfolioId) {
+    document.body.innerHTML = '❌ ID no especificado en URL';
+    return;
+  }
+
+  // ESPERAR a que Firebase cargue sesión persistente ANTES de nada
+  console.log('⏳ Esperando que Firebase cargue la sesión persistente...');
+  await new Promise((resolve) => {
+    const unsubscribe = window.authStateObserver(user => {
+      window.currentUser = user;
+      console.log('Auth estado:', user ? `Autenticado como ${user.email} (isAnon: ${user.isAnonymous})` : 'No autenticado');
+      unsubscribe(); // Desuscribir del primer evento
+      resolve(); // Resolver después del primer evento
+    });
+  });
+  console.log('✅ Sesión cargada. window.currentUser =', window.currentUser);
+
+  // Escuchar cambios en otras pestañas
+  window.addEventListener('storage', (e) => {
+    console.log('Storage event:', e.key, e.newValue);
+    if (e.key === `portfolio-updated-${window.portfolioId}`) {
+      console.log('Detectado cambio en otra pestaña, recargando datos...');
+      window.getPortfolio(window.portfolioId).then(data => {
+        window.portfolioData = normalizePortfolioDataForView(data);
+        if (window.isEditMode) {
+          loadCurrentPage();
+        } else {
+          renderViewerPage();
+        }
+      }).catch(err => console.error('Error recargando datos:', err));
+    }
+  });
+
+  try {
+    const rawData = await window.getPortfolio(window.portfolioId);
+    window.portfolioData = normalizePortfolioDataForView(rawData);
+    console.log('Portfolio data:', window.portfolioData);
+
+    // DEBUG: Log all elements with their types
+    const allElements = window.portfolioData.elements || [];
+    console.group('📊 ELEMENT TYPES ANALYSIS');
+    console.log('Total elements:', allElements.length);
+
+    const typeCount = {};
+    allElements.forEach((el, i) => {
+      if (el?.type) {
+        typeCount[el.type] = (typeCount[el.type] || 0) + 1;
+      }
+      if (el?.type === 'image') {
+        console.log(`  [${i}] IMAGE:`, el);
+      }
+    });
+
+    console.log('Element types found:', typeCount);
+    console.groupEnd();
+
+    // ✅ LOG DE DIAGNÓSTICO INICIAL DE IMÁGENES
+    debugPortfolioImages();
+  } catch (e) {
+    console.error('Error loading portfolio:', e);
+    document.body.innerHTML = '❌ Portfolio no encontrado (ID: ' + window.portfolioId + '): ' + e.message;
+    return;
+  }
+
+  if (!window.portfolioData) {
+    document.body.innerHTML = '❌ Datos vacíos';
+    return;
+  }
+
+  // AHORA suscribirse a cambios de auth DESPUÉS de cargar portfolioData
+  window.authStateObserver(user => {
+    window.currentUser = user;
+    console.log('Auth cambió:', user ? `Autenticado como ${user.email}` : 'No autenticado');
+    if (user && !user.isAnonymous && window.portfolioData && window.portfolioData.ownerUid === user.uid) {
+      window.isEditMode = true;
+      const editorPanel = document.getElementById('editorUI');
+      if (editorPanel) editorPanel.style.display = 'block';
+      console.log('Auth sincronizado - Editor mostrado');
+    }
+  });
+
+  console.group('🔐 OWNER CHECK DEBUG');
+  console.log('window.currentUser:', window.currentUser);
+  console.log('window.currentUser?.uid:', window.currentUser?.uid);
+  console.log('window.currentUser?.isAnonymous:', window.currentUser?.isAnonymous);
+  console.log('window.portfolioData.ownerUid:', window.portfolioData.ownerUid);
+  console.log('UIDs match?:', window.currentUser?.uid === window.portfolioData.ownerUid);
+  console.groupEnd();
+
+  const isOwner = window.currentUser && window.portfolioData.ownerUid === window.currentUser.uid;
+  console.log('🔐 Verificación de propiedad (MODIFICADA):', {isOwner, hasUser: !!window.currentUser, isAnon: window.currentUser?.isAnonymous, ownerUid: window.portfolioData.ownerUid, userUid: window.currentUser?.uid});
+
+  // RENDER IDÉNTICO PARA TODOS LOS USUARIOS
+  // Aplicar estilos base
+
+  if (window.portfolioData.template) {
+    initTemplateSelector();
+    applyTemplate(window.portfolioData.template);
+    const templateDetails = window.getTemplate(window.portfolioData.template);
+    if (templateDetails && templateDetails.globalCSS) {
+      const styleId = 'portfolio-template-style';
+      let styleEl = document.getElementById(styleId);
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = styleId;
+        document.head.appendChild(styleEl);
+      }
+      styleEl.textContent = templateDetails.globalCSS;
+    }
+  }
+
+  // DIFERENCIAS SOLO EN CONTROLES DE EDICIÓN
+  if (isOwner) {
+    window.isEditMode = true;
+    document.body.classList.add('edit-mode');
+    const editorPanel = document.getElementById('editorUI');
+    if (editorPanel) {
+      editorPanel.style.display = 'block';
+      window.setupEditorPanelControls();
+    }
+    console.log('✅ Eres el dueño - Modo edición activado');
+
+    window.titleInput.value = window.portfolioData.title || '';
+
+    // Renderizar primero el portfolio para montar los elementos en DOM
+    renderViewerPage();
+
+    // Preparar elementos para edición
+    const renderedElements = Array.from(window.container.querySelectorAll('.portfolio-element'));
+    window.elements = renderedElements.map((el) => {
+      const type = el.classList.contains('image')
+        ? 'image'
+        : el.classList.contains('link')
+        ? 'link'
+        : el.classList.contains('navbar')
+        ? 'navbar'
+        : 'text';
+
+      const content = type === 'image'
+        ? el.querySelector('img')?.src || ''
+        : type === 'link'
+        ? {
+            url: el.querySelector('a')?.href || '#',
+            text: el.querySelector('a')?.textContent || 'Link'
+          }
+        : el.innerHTML;
+
+      const posX = parseInt(el.style.left);
+      const posY = parseInt(el.style.top);
+      const x = isValidNumber(posX) ? posX : 40;
+      const y = isValidNumber(posY) ? posY : 40;
+
+      return {
+        type,
+        content,
+        x,
+        y,
+        style: {
+          color: el.style.color || '',
+          fontSize: el.style.fontSize || '',
+          fontFamily: el.style.fontFamily || '',
+          fontWeight: el.style.fontWeight || '',
+          lineHeight: el.style.lineHeight || '',
+          width: el.style.width || '',
+          height: el.style.height || '',
+          background: el.style.background || '',
+          backgroundImage: el.style.backgroundImage || ''
+        },
+        dom: el
+      };
+    });
+
+    // Filtrar elementos duplicados al inicializar
+    window.elements = window.elements.filter((element, index, self) =>
+      index === self.findIndex(e =>
+        e.type === element.type &&
+        e.content === element.content &&
+        e.x === element.x &&
+        e.y === element.y
+      )
+    );
+
+    console.log(`Inicializados ${window.elements.length} elementos únicos para edición`);
+
+    window.elements.forEach((el) => {
+      const dom = el.dom;
+      if (!dom) return;
+
+      dom.style.cursor = 'move';
+      dom.addEventListener('mousedown', (e) => {
+        selectElement(dom);
+        window.startDrag(e, dom);
+      });
+      attachResizeHandle(dom);
+    });
+
+    if (window.portfolioData.showBorders !== undefined) {
+      showBorders = window.portfolioData.showBorders;
+      const btn = document.getElementById('borderToggleEdit');
+      if (btn) {
+        btn.textContent = showBorders ? '✓ Bordes ACTIVADOS' : 'Desactivado';
+        btn.style.background = showBorders ? '#3d6efb' : '#eef3ff';
+      }
+    }
+
+    initTemplateSelector();
+    bindEditorButtons();
+    generateLinks();
+  } else {
+    // MOSTRAR MENSAJE PARA LOGUEARSE SI NO HAY USUARIO
+    if (!window.currentUser) {
+      const loginMessage = document.createElement('div');
+      loginMessage.id = 'loginMessage';
+      loginMessage.innerHTML = `
+        <div style="position: fixed; top: 20px; right: 20px; background: #667eea; color: white; padding: 15px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 10000; max-width: 300px;">
+          <h4 style="margin: 0 0 10px 0;">¿Eres el dueño de este portfolio?</h4>
+          <p style="margin: 0 0 15px 0; font-size: 14px;">Inicia sesión para editarlo.</p>
+          <button onclick="window.showAuthForm('login')" style="background: white; color: #667eea; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold;">Iniciar sesión</button>
+          <button onclick="this.parentElement.remove()" style="background: transparent; color: white; border: 1px solid white; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-left: 10px;">Cerrar</button>
+        </div>
+      `;
+      document.body.appendChild(loginMessage);
+
+      // Agregar función para mostrar auth form si no existe
+      if (!window.showAuthForm) {
+        window.showAuthForm = function(mode) {
+          alert('Función de autenticación no disponible. Ve a index.html para iniciar sesión.');
+          window.location.href = 'index.html';
+        };
+      }
+    }
+
+    document.getElementById('editorUI').style.display = 'none';
+    console.log('📖 Solo vista - No eres el dueño');
+
+    renderViewerPage();
+  }
+
+  const container = document.getElementById('portfolioContainer');
+  if (!container) {
+    console.error('No se pudo crear contenedor');
+    return;
+  }
+
+  const forceReloadBtn = document.getElementById('forceReloadBtn');
+  if (forceReloadBtn) {
+    forceReloadBtn.addEventListener('click', async () => {
+      forceReloadBtn.disabled = true;
+      forceReloadBtn.textContent = '🔁 Recargando...';
+      try {
+        const rawData = await window.getPortfolio(window.portfolioId);
+        window.portfolioData = normalizePortfolioDataForView(rawData);
+        if (window.isEditMode) {
+          loadCurrentPage();
+        } else {
+          renderViewerPage();
+        }
+        console.log('Forzado reload completado');
+      } catch (err) {
+        console.error('Error forzando recarga:', err);
+        alert('No se pudo recargar el portfolio. Revisa la consola.');
+      } finally {
+        forceReloadBtn.disabled = false;
+        forceReloadBtn.textContent = '🔁 Forzar recarga';
+      }
+    });
+  }
+
+  console.log('Contenedor creado');
+
+  if (window.portfolioData.style && window.portfolioData.style.background) {
+    window.container.style.background = window.portfolioData.style.background;
+    document.body.style.background = window.portfolioData.style.background;
+    document.body.style.backgroundImage = '';
+    console.log('Background aplicado:', window.portfolioData.style.background);
+  }
+
+  if (window.portfolioData.style && window.portfolioData.style.backgroundImage) {
+    window.container.style.backgroundImage = window.portfolioData.style.backgroundImage;
+    window.container.style.backgroundSize = 'cover';
+    window.container.style.backgroundPosition = 'center';
+    document.body.style.backgroundImage = window.portfolioData.style.backgroundImage;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    console.log('Background image aplicado:', window.portfolioData.style.backgroundImage);
+  }
+
+  debugPortfolioImages();
+  window.setupDragListeners();
+  console.log('Init completado');
+};
+
+document.getElementById('reportToggle')?.addEventListener('click', () => {
+  const panel = document.getElementById('reportPanel');
+  if (!panel) return;
+  panel.classList.toggle('active');
+  if (panel.classList.contains('active')) {
+    document.getElementById('viewReportUrl').value = window.location.href;
+  }
+});
+
+document.getElementById('submitViewReportBtn')?.addEventListener('click', async () => {
+  const reason = document.getElementById('viewReportReason')?.value.trim();
+  const details = document.getElementById('viewReportDetails')?.value.trim();
+  const message = document.getElementById('viewReportMessage');
+
+  if (!reason) {
+    if (message) {
+      message.textContent = 'Por favor describe por qué reportas este portfolio.';
+      message.style.color = '#c0392b';
+    }
+    return;
+  }
+
+  try {
+    await saveReport({ portfolioUrl: window.location.href, reason, details });
+    if (message) {
+      message.textContent = 'Reporte enviado. Gracias por avisar.';
+      message.style.color = '#1a8f42';
+    }
+    document.getElementById('viewReportReason').value = '';
+    document.getElementById('viewReportDetails').value = '';
+  } catch (error) {
+    if (message) {
+      message.textContent = 'Error al enviar el reporte: ' + (error.message || 'intenta nuevamente');
+      message.style.color = '#c0392b';
+    }
+  }
+});
+
+window.dragListenerAttached = false;
+window.setupDragListeners = function() {
+  if (window.dragListenerAttached) return;
+  window.dragListenerAttached = true;
+  
+  document.addEventListener('mousemove', (e) => {
+    // Drag de elementos
+    if (window.isDragging && window.selectedElement) {
+      const deltaX = e.clientX - window.dragStartX;
+      const deltaY = e.clientY - window.dragStartY;
+      window.selectedElement.style.left = (window.elementStartX + deltaX) + 'px';
+      window.selectedElement.style.top = (window.elementStartY + deltaY) + 'px';
+    }
+
+    // Resize de elementos
+    if (window.isResizing && window.resizeElement) {
+      const deltaX = e.clientX - window.resizeStartX;
+      const deltaY = e.clientY - window.resizeStartY;
+      const newWidth = Math.max(50, window.resizeStartWidth + deltaX);
+      const newHeight = Math.max(30, window.resizeStartHeight + deltaY);
+      
+      window.resizeElement.style.width = newWidth + 'px';
+      window.resizeElement.style.height = newHeight + 'px';
+      
+      // Actualizar en elementos array
+      const index = window.elements.findIndex(el => el.dom === window.resizeElement);
+      if (index !== -1) {
+        window.elements[index].style.width = newWidth + 'px';
+        window.elements[index].style.height = newHeight + 'px';
+      }
+    }
+  }, true);
+
+  document.addEventListener('mouseup', () => {
+    const wasResizing = window.isResizing;
+    window.isDragging = false;
+    window.isResizing = false;
+    window.resizeElement = null;
+    
+    // Guardar si se estaba redimensionando
+    if (wasResizing) {
+      saveElements();
+    }
+  }, true);
+};
+
+window.startDrag = function(e, el) {
+  if (!window.isEditMode) return;
+  e.preventDefault();
+  
+  window.isDragging = true;
+  window.dragStartX = e.clientX;
+  window.dragStartY = e.clientY;
+  
+  // ✅ VALIDAR POSICIÓN INICIAL AL INICIAR DRAG
+  const posX = parseInt(el.style.left);
+  const posY = parseInt(el.style.top);
+  window.elementStartX = isValidNumber(posX) ? posX : 40;
+  window.elementStartY = isValidNumber(posY) ? posY : 40;
+  
+  window.selectElement(el);
+};
+
+window.addText = addText;
+window.addImage = addImage;
+window.addLink = addLink;
+window.addNavbar = addNavbar;
+window.addTextVariant = addTextVariant;
+window.toggleBordersEdit = toggleBordersEdit;
+window.addBackgroundImageInput = addBackgroundImageInput;
+window.setCanvasBackgroundImageFromInput = setCanvasBackgroundImageFromInput;
+window.uploadBackgroundImage = uploadBackgroundImage;
+window.uploadFrameImage = uploadFrameImage;
+window.applyFrameSettings = applyFrameSettings;
+window.clearFrame = clearFrame;
+window.applyPageBackgroundColor = applyPageBackgroundColor;
+window.applyTemplate = applyTemplate;
+window.initTemplateSelector = initTemplateSelector;
+window.duplicateSelectedElement = duplicateSelectedElement;
+window.deleteSelectedElement = deleteSelectedElement;
+window.applyTextStyles = applyTextStyles;
+
+window.setupEditorPanelControls = function() {
+  const panel = document.getElementById('editorUI');
+  const header = document.getElementById('editorUIHeader');
+  const minimizeBtn = document.getElementById('minimizeEditor');
+  const content = document.getElementById('editorUIContent');
+  
+  if (!panel || !header) return;
+
+  let isDragging = false;
+  let isResizingPanel = false;
+  let offsetX = 0;
+  let offsetY = 0;
+  let resizeStartX = 0;
+  let resizeStartY = 0;
+  let resizeStartWidth = 0;
+  let resizeStartHeight = 0;
+
+  // Dragging del panel
+  header.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.editorUI-controls')) return;
+    isDragging = true;
+    offsetX = e.clientX - panel.offsetLeft;
+    offsetY = e.clientY - panel.offsetTop;
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (isDragging && panel) {
+      panel.style.left = (e.clientX - offsetX) + 'px';
+      panel.style.top = (e.clientY - offsetY) + 'px';
+      panel.style.right = 'auto';
+    }
+
+    // Resizing del panel
+    if (isResizingPanel && panel) {
+      const newWidth = Math.max(250, resizeStartWidth + (e.clientX - resizeStartX));
+      const newHeight = Math.max(200, resizeStartHeight + (e.clientY - resizeStartY));
+      panel.style.width = newWidth + 'px';
+      panel.style.height = newHeight + 'px';
+      content.style.maxHeight = (newHeight - header.offsetHeight - 20) + 'px';
+    }
+  });
+
+  document.addEventListener('mouseup', () => {
+    isDragging = false;
+    isResizingPanel = false;
+  });
+
+  // Resize handle en la esquina inferior derecha
+  const resizeHandle = document.createElement('div');
+  resizeHandle.style.position = 'absolute';
+  resizeHandle.style.bottom = '0';
+  resizeHandle.style.right = '0';
+  resizeHandle.style.width = '20px';
+  resizeHandle.style.height = '20px';
+  resizeHandle.style.cursor = 'nwse-resize';
+  resizeHandle.style.background = 'linear-gradient(135deg, transparent 50%, #667eea 50%)';
+  resizeHandle.style.borderRadius = '0 0 8px 0';
+  resizeHandle.addEventListener('mousedown', (e) => {
+    isResizingPanel = true;
+    resizeStartX = e.clientX;
+    resizeStartY = e.clientY;
+    resizeStartWidth = panel.offsetWidth;
+    resizeStartHeight = panel.offsetHeight;
+  });
+  panel.appendChild(resizeHandle);
+
+  if (minimizeBtn) {
+    minimizeBtn.addEventListener('click', () => {
+      if (content.style.display === 'none') {
+        content.style.display = 'block';
+        minimizeBtn.textContent = '−';
+      } else {
+        content.style.display = 'none';
+        minimizeBtn.textContent = '+';
+      }
+    });
+  }
+
+  const helpBtn = document.getElementById('showEditorHelpBtn');
+  const helpBox = document.getElementById('editorHelpBox');
+  if (helpBtn && helpBox) {
+    helpBtn.addEventListener('click', () => {
+      helpBox.style.display = helpBox.style.display === 'block' ? 'none' : 'block';
+      helpBtn.textContent = helpBox.style.display === 'block' ? '×' : '?';
+    });
+  }
+};
+
+window.toggleEditorPanelCollapsed = function() {
+  const panel = document.getElementById('editorUI');
+  const header = document.getElementById('editorUIHeader');
+  const content = document.getElementById('editorUIContent');
+  const minimizeBtn = document.getElementById('minimizeEditor');
+  
+  if (!panel || !content) return;
+  
+  if (content.style.display === 'none') {
+    // Expandir panel
+    content.style.display = 'block';
+    panel.style.opacity = '1';
+    panel.style.pointerEvents = 'auto';
+    if (minimizeBtn) minimizeBtn.textContent = '−';
+  } else {
+    // Contraer panel
+    content.style.display = 'none';
+    panel.style.opacity = '1';
+    panel.style.pointerEvents = 'auto';
+    if (minimizeBtn) minimizeBtn.textContent = '+';
+  }
+};
+
+window.addEventListener('storage', (e) => {
+  if (e.key && e.key.startsWith('portfolio-updated-') && e.key.includes(window.portfolioId)) {
+    console.log('📢 Se detectó un cambio en el editor, recargando...');
+    setTimeout(() => {
+      window.location.reload();
+    }, 500);
+  }
+});
+
+window.addEventListener('error', (event) => {
+  console.error('View page uncaught error:', event.error || event.message, event.filename, event.lineno, event.colno);
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  console.error('View page unhandled rejection:', event.reason);
+});
+
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'F12') {
+    console.log('[DEBUG] F12 presionado. Comandos disponibles: debugPortfolioState(), dumpPortfolioData(), rebuildViewerPage()');
+  }
+});
+
+window.debugPortfolioState = function() {
+  console.group('debugPortfolioState');
+  console.log('portfolioId =', window.portfolioId);
+  console.log('currentUser =', window.currentUser);
+  console.log('isEditMode =', window.isEditMode);
+  console.log('portfolioData =', window.portfolioData);
+  console.groupEnd();
+};
+
+window.dumpPortfolioData = function() {
+  console.log('dumpPortfolioData =', JSON.parse(JSON.stringify(window.portfolioData || {})));
+};
+
+window.rebuildViewerPage = function() {
+  console.log('rebuildViewerPage() ejecutado');
+  renderViewerPage();
+};
+
+window.showDebugCommands = function() {
+  console.log('Comandos de depuración disponibles: debugPortfolioState(), dumpPortfolioData(), rebuildViewerPage()');
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', window.init);
+} else {
+  window.init();
+}
+</script>
+
+<div class="watermark">Creador: JESTDEV</div>
+
+</body>
+</html>
+

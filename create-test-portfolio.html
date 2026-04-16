@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crear Portfolio de Prueba</title>
+</head>
+<body>
+    <h1>Creando portfolio de prueba...</h1>
+    <div id="result"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB9PGskyh-Pm-W4cOc78laTRI_iyMOG1k0",
+            authDomain: "portfolios-cde67.firebaseapp.com",
+            projectId: "portfolios-cde67",
+            storageBucket: "portfolios-cde67.firebasestorage.app",
+            messagingSenderId: "330574445444",
+            appId: "1:330574445444:web:e93613463da72511c13bd1",
+            measurementId: "G-C942EQ7PX8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        async function createTestPortfolio() {
+            try {
+                const result = document.getElementById('result');
+                result.innerHTML = 'Autenticando...';
+
+                await signInAnonymously(auth);
+                result.innerHTML = 'Autenticado. Creando portfolio...';
+
+                const docRef = await addDoc(collection(db, "portfolios"), {
+                    title: 'Portfolio de Prueba',
+                    pages: [{
+                        title: 'Página Principal',
+                        elements: [{
+                            type: 'text',
+                            content: '¡Hola! Este es un portfolio de prueba creado automáticamente.',
+                            x: 50,
+                            y: 50,
+                            style: { color: '#333', fontSize: '24px' }
+                        }],
+                        style: {},
+                        template: 'default',
+                        showBorders: false
+                    }],
+                    elements: [{
+                        type: 'text',
+                        content: '¡Hola! Este es un portfolio de prueba creado automáticamente.',
+                        x: 50,
+                        y: 50,
+                        style: { color: '#333', fontSize: '24px' }
+                    }],
+                    style: {},
+                    template: 'default',
+                    showBorders: false,
+                    ownerUid: auth.currentUser.uid,
+                    ownerEmail: '',
+                    createdAt: serverTimestamp()
+                });
+
+                result.innerHTML = `
+                    <h2>✅ Portfolio creado exitosamente!</h2>
+                    <p>ID: <strong>${docRef.id}</strong></p>
+                    <p>URL: <a href="view.html?id=${docRef.id}" target="_blank">view.html?id=${docRef.id}</a></p>
+                    <p><a href="view.html?id=${docRef.id}" target="_blank">Abrir portfolio</a></p>
+                `;
+
+                console.log('Portfolio de prueba creado con ID:', docRef.id);
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = `<h2>❌ Error: ${error.message}</h2>`;
+            }
+        }
+
+        createTestPortfolio();
+    </script>
+</body>
+</html>
